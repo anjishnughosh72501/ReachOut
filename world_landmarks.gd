@@ -6,10 +6,8 @@ extends Node3D
 @export var world_size: float = 1500.0
 @export var water_level: float = -3.2
 
-const VILLAGE_DIR := "res://assets/Medieval Village Pack-glb/"
+const PREFAB_DIR := "res://assets/prefabs/"
 const NATURE_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
-const BLDG_SCALE := 3.8
-const PROP_SCALE := 2.75
 
 var _math: WorldBiomeMath
 var _rng := RandomNumberGenerator.new()
@@ -80,24 +78,24 @@ func _build_plains_start_hamlet(parent: Node3D) -> void:
 	var smith_off := Vector2(16.0, 17.0)
 	var stand_off := Vector2(-13.5, 11.5)
 
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + inn_off, atan2(-inn_off.x, -inn_off.y), BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + house_off, atan2(-house_off.x, -house_off.y), BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + smith_off, atan2(-smith_off.x, -smith_off.y), BLDG_SCALE, true)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_inn.tscn", c + inn_off, atan2(-inn_off.x, -inn_off.y))
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house.tscn", c + house_off, atan2(-house_off.x, -house_off.y))
+	_place_prefab(grp, PREFAB_DIR + "blacksmith.tscn", c + smith_off, atan2(-smith_off.x, -smith_off.y))
 
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, 0.65)
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + stand_off, atan2(-stand_off.x, -stand_off.y), PROP_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false, 0.35)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", c, 0.2)
+	_place_prefab(grp, PREFAB_DIR + "market_stand.tscn", c + stand_off, atan2(-stand_off.x, -stand_off.y))
+	_place_prefab(grp, PREFAB_DIR + "cart.tscn", c + Vector2(6.5, 6.5), -0.9)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(-5.5, -4.5), 0.5)
 
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + inn_off + Vector2(6.5, 5.5), 0.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + inn_off + Vector2(8.0, 4.5), 0.9, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + inn_off + Vector2(-7.5, 6.5), 0.6, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", c + inn_off + Vector2(6.5, 5.5), 0.4)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + inn_off + Vector2(8.0, 4.5), 0.9)
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + inn_off + Vector2(-7.5, 6.5), 0.6)
 	_place_prop(grp, NATURE_DIR + "Plant Big.glb", c + inn_off + Vector2(-6.5, -5.0), 0.2, 1.4, false)
 	_place_prop(grp, NATURE_DIR + "Fern.glb", c + house_off + Vector2(5.5, 5.0), 1.1, 1.3, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + house_off + Vector2(-5.5, 5.5), 0.2, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + house_off + Vector2(7.0, -3.5), 1.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + smith_off + Vector2(-6.0, -4.5), 0.7, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + stand_off + Vector2(-5.5, -3.5), 0.2, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", c + house_off + Vector2(-5.5, 5.5), 0.2)
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + house_off + Vector2(7.0, -3.5), 1.4)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + smith_off + Vector2(-6.0, -4.5), 0.7)
+	_place_prefab(grp, PREFAB_DIR + "hay.tscn", c + stand_off + Vector2(-5.5, -3.5), 0.2)
 
 
 func _build_forest_valley(parent: Node3D) -> void:
@@ -107,11 +105,11 @@ func _build_forest_valley(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Gazebo.glb", c, 0.4, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(8.0, 6.0), 0.0, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-7.0, 4.8), 0.8, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(7.0, -5.0), -2.3, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-8.5, -7.5), 0.3, PROP_SCALE, true, 0.65)
+	_place_prefab(grp, PREFAB_DIR + "gazebo.tscn", c, 0.4)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", c + Vector2(8.0, 6.0), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(-7.0, 4.8), 0.8)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(7.0, -5.0), -2.3)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", c + Vector2(-8.5, -7.5), 0.3)
 
 
 func _build_snow_pass(parent: Node3D) -> void:
@@ -121,11 +119,11 @@ func _build_snow_pass(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(6.5, 5.8), 0.0, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-5.8, 4.5), 0.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-6.8, 3.2), 0.1, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(8.2, -3.8), 0.8, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "bell_tower.tscn", c, 0.2)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", c + Vector2(6.5, 5.8), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + Vector2(-5.8, 4.5), 0.5)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", c + Vector2(-6.8, 3.2), 0.1)
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + Vector2(8.2, -3.8), 0.8)
 
 
 func _build_desert_canyon(parent: Node3D) -> void:
@@ -135,11 +133,11 @@ func _build_desert_canyon(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Mill.glb", c + Vector2(0.0, -6.0), -0.5, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(-6.8, 6.8), 0.0, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(8.0, 6.0), 1.2, PROP_SCALE, false, 0.35)
-	_place_prop(grp, VILLAGE_DIR + "Rocks.glb", c + Vector2(-10.5, -5.0), 0.7, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(5.2, 4.0), 0.3, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "mill.tscn", c + Vector2(0.0, -6.0), -0.5)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", c + Vector2(-6.8, 6.8), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "cart.tscn", c + Vector2(8.0, 6.0), 1.2)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", c + Vector2(-10.5, -5.0), 0.7)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + Vector2(5.2, 4.0), 0.3)
 
 
 func _build_goal_city(parent: Node3D) -> void:
@@ -149,14 +147,14 @@ func _build_goal_city(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-20.0, -18.0), 0.5, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(20.0, -15.0), -0.7, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(18.0, 18.0), -2.4, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c + Vector2(-18.0, 18.0), 2.3, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.0, PROP_SCALE, true, 0.65)
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-10.0, 7.0), 0.9, PROP_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(10.0, 6.0), -0.9, PROP_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(0.0, -10.0), 0.0, PROP_SCALE, false)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_inn.tscn", c + Vector2(-20.0, -18.0), 0.5)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house.tscn", c + Vector2(20.0, -15.0), -0.7)
+	_place_prefab(grp, PREFAB_DIR + "blacksmith.tscn", c + Vector2(18.0, 18.0), -2.4)
+	_place_prefab(grp, PREFAB_DIR + "bell_tower.tscn", c + Vector2(-18.0, 18.0), 2.3)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", c, 0.0)
+	_place_prefab(grp, PREFAB_DIR + "market_stand.tscn", c + Vector2(-10.0, 7.0), 0.9)
+	_place_prefab(grp, PREFAB_DIR + "market_stand.tscn", c + Vector2(10.0, 6.0), -0.9)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", c + Vector2(0.0, -10.0), 0.0)
 
 	# Cheap distant goal beacon spire (always visible from spawn 1000+ m away)
 	var spire := _build_distant_goal_spire()
@@ -174,15 +172,32 @@ func _build_waypoints(parent: Node3D) -> void:
 
 	# Interest points every ~220-260m (30-60s of walking) along the rotation
 	var stops := [
-		{"pos": Vector2(0.0, 245.0), "asset": "Bonfire.glb", "extra": "Bench.glb"},
-		{"pos": Vector2(-260.0, -10.0), "asset": "Rocks.glb", "extra": "Bonfire.glb"},
-		{"pos": Vector2(-110.0, -275.0), "asset": "Cart.glb", "extra": "Crate.glb"},
-		{"pos": Vector2(200.0, -325.0), "asset": "Bonfire.glb", "extra": "Fence.glb"},
+		{"pos": Vector2(0.0, 245.0), "asset": "bonfire.tscn", "extra": "bench.tscn"},
+		{"pos": Vector2(-260.0, -10.0), "asset": "village_rocks.tscn", "extra": "bonfire.tscn"},
+		{"pos": Vector2(-110.0, -275.0), "asset": "cart.tscn", "extra": "crate.tscn"},
+		{"pos": Vector2(200.0, -325.0), "asset": "bonfire.tscn", "extra": "fence.tscn"},
 	]
 	for s in stops:
 		var p: Vector2 = s["pos"]
-		_place_prop(grp, VILLAGE_DIR + s["asset"], p, 0.4, PROP_SCALE, false)
-		_place_prop(grp, VILLAGE_DIR + s["extra"], p + Vector2(4.5, 3.5), 1.1, PROP_SCALE, false)
+		_place_prefab(grp, PREFAB_DIR + s["asset"], p, 0.4)
+		_place_prefab(grp, PREFAB_DIR + s["extra"], p + Vector2(4.5, 3.5), 1.1)
+
+
+func _place_prefab(parent: Node3D, path: String, pos_2d: Vector2, rot_y: float) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var res := load(path)
+	if not (res is PackedScene):
+		return
+	var inst := (res as PackedScene).instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var prop := inst as Node3D
+	prop.position = Vector3(pos_2d.x, _math.get_height(pos_2d.x, pos_2d.y), pos_2d.y)
+	prop.rotation = Vector3(0.0, rot_y, 0.0)
+	parent.add_child(prop)
+	_set_editor_owner(prop)
 
 
 func _build_distant_goal_spire() -> MeshInstance3D:

@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prefab_wrapper.gd" id="1_wrap"]
+[ext_resource type="PackedScene" path="res://assets/Bridge by Pixel - 10nw136Xjl.glb" id="2_glb"]
+
+[node name="WoodenBridge" type="Node3D"]
+script = ExtResource("1_wrap")
+model_scale = 2.2
+ground_sink = 0.02
+collision_mode = "trimesh"
+
+[node name="Model" parent="." instance=ExtResource("2_glb")]
