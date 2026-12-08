@@ -324,238 +324,54 @@ func _scatter_all(parent: Node3D) -> void:
 	props.name = "PlainsProps"
 	parent.add_child(props)
 
+	var offset := _world_offset()
 	var occupied: Array[Vector2] = []
-	_scatter(props, "PlainsTrees", TREE_ASSETS, tree_count, 0.84, 0.9, 1.45, 0.18, 0.05, 10.0, "tree", occupied)
-	_scatter(props, "PlainsRocks", ROCK_ASSETS, rock_count, 0.65, 0.75, 1.35, 0.12, 0.40, 3.0, "rock")
 
-	# Dense, randomized-amount MultiMesh scattering for bushes, pebbles, and flowers
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsTrees", TREE_ASSETS, tree_count, {
+		"min_ny": 0.84, "min_s": 0.90, "max_s": 1.45, "sink": 0.18, "align": 0.05,
+		"spacing": 10.0, "collision": "tree",
+		"cast_shadows": true, "vis_end": 220.0,
+	}, occupied)
+
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsRocks", ROCK_ASSETS, rock_count, {
+		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.12, "align": 0.40,
+		"spacing": 3.0, "collision": "rock",
+		"cast_shadows": true, "vis_end": 150.0,
+	})
+
 	var bush_total := _rng.randi_range(int(bush_count * 0.8), int(bush_count * 1.25))
 	var pebble_total := _rng.randi_range(int(pebble_count * 0.75), int(pebble_count * 1.3))
-	_scatter_multimesh(props, "PlainsBushes", BUSH_ASSETS, bush_total, 0.76, 0.75, 1.40, 0.08, 0.22, true, 135.0)
-	_scatter_multimesh(props, "PlainsPebbles", PEBBLE_ASSETS, pebble_total, 0.62, 0.70, 1.55, 0.04, 0.55, false, 65.0)
-	_scatter_multimesh(props, "PlainsFlowers", FLOWER_ASSETS, flower_count, 0.76, 0.75, 1.45, 0.04, 0.40, false, 85.0)
 
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsBushes", BUSH_ASSETS, bush_total, {
+		"min_ny": 0.76, "min_s": 0.75, "max_s": 1.40, "sink": 0.08, "align": 0.22,
+		"randomize_weights": true, "cast_shadows": true, "vis_end": 135.0,
+	})
 
-func _scatter_multimesh(
-	parent: Node3D, label: String, files: Array[String], total_count: int,
-	min_ny: float, min_s: float, max_s: float, sink: float, align: float,
-	cast_shadows: bool, max_dist: float
-) -> void:
-	if total_count <= 0 or files.is_empty():
-		return
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsPebbles", PEBBLE_ASSETS, pebble_total, {
+		"min_ny": 0.62, "min_s": 0.70, "max_s": 1.55, "sink": 0.04, "align": 0.55,
+		"randomize_weights": true, "cast_shadows": false, "vis_end": 65.0,
+	})
 
-	# Assign randomized weights so each variant gets a randomized amount
-	var weights: Array[float] = []
-	var weight_sum := 0.0
-	for _i in range(files.size()):
-		var w := _rng.randf_range(0.35, 1.65)
-		weights.append(w)
-		weight_sum += w
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsFlowers", FLOWER_ASSETS, flower_count, {
+		"min_ny": 0.76, "min_s": 0.75, "max_s": 1.45, "sink": 0.04, "align": 0.40,
+		"cast_shadows": false, "vis_end": 85.0,
+	})
 
-	var variant_buckets: Array = []
-	variant_buckets.resize(files.size())
-	for i in range(files.size()):
-		variant_buckets[i] = [] as Array[Transform3D]
-
-	var offset := _world_offset()
-	var half := world_size * 0.48
-	var placed := 0
-	var tries := 0
-	var max_tries := total_count * 5
-
-	while placed < total_count and tries < max_tries:
-		tries += 1
-		var lx := _rng.randf_range(-half, half)
-		var lz := _rng.randf_range(-half, half)
-		var wx := offset.x + lx
-		var wz := offset.y + lz
-
-		var y := _math.get_height(wx, wz)
-		if y < water_level + 0.45:
-			continue
-
-		var normal := _math.get_normal(wx, wz)
-		if normal.y < min_ny:
-			continue
-
-		# Weighted random pick among variants
-		var r := _rng.randf_range(0.0, weight_sum)
-		var pick := files.size() - 1
-		var acc := 0.0
-		for i in range(files.size()):
-			acc += weights[i]
-			if r <= acc:
-				pick = i
-				break
-
-		var sc := _rng.randf_range(min_s, max_s)
-		var up := Vector3.UP.lerp(normal, align).normalized()
-		var basis := Basis(Quaternion(Vector3.UP, up) * Quaternion(Vector3.UP, _rng.randf_range(0.0, TAU))).scaled(Vector3.ONE * sc)
-		(variant_buckets[pick] as Array[Transform3D]).append(Transform3D(basis, Vector3(lx, y - sink, lz)))
-		placed += 1
-
-	var container := Node3D.new()
-	container.name = label
-	parent.add_child(container)
-
-	for i in range(files.size()):
-		var transforms: Array[Transform3D] = variant_buckets[i]
-		if transforms.is_empty():
-			continue
-		var entries := _get_mesh_entries(NATURE_ASSET_DIR + files[i])
-		for entry_idx in range(entries.size()):
-			var entry: Dictionary = entries[entry_idx]
-			var mesh: Mesh = entry["mesh"]
-			var local_xform: Transform3D = entry["transform"]
-
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mesh
-			mm.instance_count = transforms.size()
-			for t_idx in range(transforms.size()):
-				mm.set_instance_transform(t_idx, transforms[t_idx] * local_xform)
-
-			var mm_inst := MultiMeshInstance3D.new()
-			mm_inst.name = "%s_%d_%d" % [label, i, entry_idx]
-			mm_inst.multimesh = mm
-			mm_inst.visibility_range_end = max_dist
-			mm_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			mm_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			container.add_child(mm_inst)
-
-
-func _get_mesh_entries(path: String) -> Array[Dictionary]:
-	if _mesh_cache.has(path):
-		return _mesh_cache[path] as Array[Dictionary]
-
-	var result: Array[Dictionary] = []
-	var scene := _get_scene(path)
-	if scene == null:
-		_mesh_cache[path] = result
-		return result
-
-	var root := scene.instantiate()
-	_collect_meshes(root, Transform3D.IDENTITY, result)
-	root.queue_free()
-	_mesh_cache[path] = result
-	return result
-
-
-func _collect_meshes(node: Node, parent_xform: Transform3D, out: Array[Dictionary]) -> void:
-	var xform := parent_xform
-	if node is Node3D:
-		xform = parent_xform * (node as Node3D).transform
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		if mi.mesh != null:
-			out.append({"mesh": mi.mesh, "transform": xform})
-	for child in node.get_children():
-		_collect_meshes(child, xform, out)
-
-
-func _scatter(
-	parent: Node3D, label: String, files: Array[String], count: int,
-	min_ny: float, min_s: float, max_s: float, sink: float, align: float,
-	spacing: float, col_type: String, occupied: Array[Vector2] = []
-) -> void:
-	if count <= 0:
-		return
-	var scenes: Array[PackedScene] = []
-	var names: Array[String] = []
-	for f in files:
-		var s := _get_scene(NATURE_ASSET_DIR + f)
-		if s != null:
-			scenes.append(s)
-			names.append(f)
-	if scenes.is_empty():
-		return
-
-	var container := Node3D.new()
-	container.name = label
-	parent.add_child(container)
-
-	var offset := _world_offset()
-	var half := world_size * 0.47
-	var spacing_sq := spacing * spacing
-	var placed := 0
-	var tries := 0
-
-	while placed < count and tries < count * 6:
-		tries += 1
-		var lx := _rng.randf_range(-half, half)
-		var lz := _rng.randf_range(-half, half)
-		var wx := offset.x + lx
-		var wz := offset.y + lz
-		var p2 := Vector2(lx, lz)
-
-		var data := _math.sample(wx, wz)
-		var y: float = data["y"]
-		if y < water_level + 0.45:
-			continue
-
-		var normal := _math.get_normal(wx, wz)
-		if normal.y < min_ny:
-			continue
-		if spacing > 0.0 and _too_close(p2, occupied, spacing_sq):
-			continue
-
-		var pick := _rng.randi_range(0, scenes.size() - 1)
-		var inst := scenes[pick].instantiate()
-		if not (inst is Node3D):
-			inst.queue_free()
-			continue
-		var prop := inst as Node3D
-		var sc := _rng.randf_range(min_s, max_s)
-		var up := Vector3.UP.lerp(normal, align).normalized()
-		var basis := Basis(Quaternion(Vector3.UP, up) * Quaternion(Vector3.UP, _rng.randf_range(0.0, TAU))).scaled(Vector3.ONE * sc)
-		prop.transform = Transform3D(basis, Vector3(lx, y - sink, lz))
-		_add_collision(prop, col_type, names[pick])
-		container.add_child(prop)
-
-		if spacing > 0.0:
-			occupied.append(p2)
-		placed += 1
-
-
-func _get_scene(path: String) -> PackedScene:
-	if _scene_cache.has(path):
-		return _scene_cache[path] as PackedScene
-	if not ResourceLoader.exists(path):
-		return null
-	var res := load(path)
-	if res is PackedScene:
-		_scene_cache[path] = res
-		return res as PackedScene
-	return null
-
-
-func _too_close(p: Vector2, arr: Array[Vector2], dist_sq: float) -> bool:
-	for o in arr:
-		if p.distance_squared_to(o) < dist_sq:
-			return true
-	return false
-
-
-func _add_collision(prop: Node3D, col_type: String, asset_name: String) -> void:
-	if col_type == "tree":
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.45
-		cyl.height = 4.0
-		shape.shape = cyl
-		shape.position = Vector3(0.0, 2.0, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
-	elif col_type == "rock" and asset_name.begins_with("Rock Medium"):
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var sph := SphereShape3D.new()
-		sph.radius = 0.75
-		shape.shape = sph
-		shape.position = Vector3(0.0, 0.4, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
+	# Riverbank rocks & lush water-edge plants
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsRiverRocks", [
+		"Rock Path Round Small.glb", "Rock Path Round Wide.glb", "Rock Medium.glb", "Pebble Round.glb",
+	], 40, {
+		"min_ny": 0.60, "min_s": 0.75, "max_s": 1.40, "sink": 0.12, "align": 0.45,
+		"min_y": water_level + 0.10, "min_river": 0.06, "collision": "rock",
+		"cast_shadows": false, "vis_end": 110.0,
+	})
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsRiverPlants", [
+		"Tall Grass.glb", "Grass Wispy.glb", "Fern.glb", "Flower Group.glb",
+	], 65, {
+		"min_ny": 0.68, "min_s": 0.80, "max_s": 1.40, "sink": 0.05, "align": 0.35,
+		"min_y": water_level + 0.15, "min_river": 0.06,
+		"cast_shadows": false, "vis_end": 85.0,
+	})
 
 
 func _setup_standalone_environment(parent: Node3D) -> void:

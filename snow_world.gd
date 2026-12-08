@@ -190,117 +190,37 @@ func _scatter_all(parent: Node3D) -> void:
 	props.name = "SnowProps"
 	parent.add_child(props)
 
-	var occupied: Array[Vector2] = []
-	_scatter(props, "Pines", PINE_ASSETS, pine_count, 0.78, 0.9, 1.5, 0.22, 0.06, 5.0, "tree", 26.0, occupied)
-	_scatter(props, "DeadTrees", DEAD_TREE_ASSETS, dead_tree_count, 0.75, 0.8, 1.3, 0.18, 0.10, 4.5, "tree", 28.0, occupied)
-	_scatter(props, "Rocks", ROCK_ASSETS, rock_count, 0.50, 0.85, 1.75, 0.18, 0.45, 2.5, "rock", 60.0)
-	_scatter(props, "Pebbles", PEBBLE_ASSETS, pebble_count, 0.65, 0.75, 1.35, 0.05, 0.55, 0.0, "none", 45.0)
-
-
-func _scatter(
-	parent: Node3D, label: String, files: Array[String], count: int,
-	min_ny: float, min_s: float, max_s: float, sink: float, align: float,
-	spacing: float, col_type: String, max_elevation: float,
-	occupied: Array[Vector2] = []
-) -> void:
-	if count <= 0:
-		return
-	var scenes: Array[PackedScene] = []
-	var names: Array[String] = []
-	for f in files:
-		var s := _get_scene(NATURE_ASSET_DIR + f)
-		if s != null:
-			scenes.append(s)
-			names.append(f)
-	if scenes.is_empty():
-		return
-
-	var container := Node3D.new()
-	container.name = label
-	parent.add_child(container)
+	var grove_noise := FastNoiseLite.new()
+	grove_noise.seed = world_seed + 1105
+	grove_noise.frequency = 0.018
+	grove_noise.fractal_octaves = 2
 
 	var offset := _world_offset()
-	var half := world_size * 0.47
-	var spacing_sq := spacing * spacing
-	var placed := 0
-	var tries := 0
+	var occupied: Array[Vector2] = []
 
-	while placed < count and tries < count * 6:
-		tries += 1
-		var lx := _rng.randf_range(-half, half)
-		var lz := _rng.randf_range(-half, half)
-		var wx := offset.x + lx
-		var wz := offset.y + lz
-		var p2 := Vector2(lx, lz)
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "Pines", PINE_ASSETS, pine_count, {
+		"min_ny": 0.76, "min_s": 0.90, "max_s": 1.50, "sink": 0.22, "align": 0.06,
+		"spacing": 5.0, "max_y": 26.0, "collision": "tree", "snow_tint": true,
+		"cluster_noise": grove_noise, "cluster_threshold": -0.18,
+		"cast_shadows": true, "vis_end": 220.0,
+	}, occupied)
 
-		var data := _math.sample(wx, wz)
-		var y: float = data["y"]
-		if y > max_elevation or y < water_level + 0.5:
-			continue
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DeadTrees", DEAD_TREE_ASSETS, dead_tree_count, {
+		"min_ny": 0.74, "min_s": 0.80, "max_s": 1.30, "sink": 0.18, "align": 0.10,
+		"spacing": 4.5, "max_y": 28.0, "collision": "tree",
+		"cast_shadows": true, "vis_end": 200.0,
+	}, occupied)
 
-		var normal := _math.get_normal(wx, wz)
-		if normal.y < min_ny:
-			continue
-		if spacing > 0.0 and _too_close(p2, occupied, spacing_sq):
-			continue
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "Rocks", ROCK_ASSETS, rock_count, {
+		"min_ny": 0.50, "min_s": 0.85, "max_s": 1.75, "sink": 0.18, "align": 0.45,
+		"spacing": 2.5, "max_y": 60.0, "collision": "rock",
+		"cast_shadows": true, "vis_end": 160.0,
+	})
 
-		var pick := _rng.randi_range(0, scenes.size() - 1)
-		var inst := scenes[pick].instantiate()
-		if not (inst is Node3D):
-			inst.queue_free()
-			continue
-		var prop := inst as Node3D
-		var sc := _rng.randf_range(min_s, max_s)
-		var up := Vector3.UP.lerp(normal, align).normalized()
-		var basis := Basis(Quaternion(Vector3.UP, up) * Quaternion(Vector3.UP, _rng.randf_range(0.0, TAU))).scaled(Vector3.ONE * sc)
-		prop.transform = Transform3D(basis, Vector3(lx, y - sink, lz))
-		_add_collision(prop, col_type, names[pick])
-		container.add_child(prop)
-
-		if spacing > 0.0:
-			occupied.append(p2)
-		placed += 1
-
-
-func _get_scene(path: String) -> PackedScene:
-	if _scene_cache.has(path):
-		return _scene_cache[path] as PackedScene
-	if not ResourceLoader.exists(path):
-		return null
-	var res := load(path)
-	if res is PackedScene:
-		_scene_cache[path] = res
-		return res as PackedScene
-	return null
-
-
-func _too_close(p: Vector2, arr: Array[Vector2], dist_sq: float) -> bool:
-	for o in arr:
-		if p.distance_squared_to(o) < dist_sq:
-			return true
-	return false
-
-
-func _add_collision(prop: Node3D, col_type: String, asset_name: String) -> void:
-	if col_type == "tree":
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.45
-		cyl.height = 4.0
-		shape.shape = cyl
-		shape.position = Vector3(0.0, 2.0, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
-	elif col_type == "rock" and asset_name.begins_with("Rock Medium"):
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var sph := SphereShape3D.new()
-		sph.radius = 0.75
-		shape.shape = sph
-		shape.position = Vector3(0.0, 0.4, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "Pebbles", PEBBLE_ASSETS, pebble_count, {
+		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.05, "align": 0.55,
+		"max_y": 45.0, "cast_shadows": false, "vis_end": 65.0,
+	})
 
 
 func _setup_standalone_environment(parent: Node3D) -> void:

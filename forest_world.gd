@@ -517,175 +517,50 @@ func _scatter_nature_assets(parent: Node3D) -> void:
 	props_root.name = "NatureProps"
 	parent.add_child(props_root)
 
-	var tree_positions: Array[Vector2] = []
+	var grove_noise := FastNoiseLite.new()
+	grove_noise.seed = world_seed + 505
+	grove_noise.frequency = 0.022
+	grove_noise.fractal_octaves = 2
 
-	_scatter_category(props_root, "Trees", TREE_ASSETS, tree_count, {
-		"min_normal_y": 0.78,
-		"min_scale": 0.85,
-		"max_scale": 1.45,
-		"y_sink": 0.18,
-		"slope_align": 0.08,
-		"min_spacing": 4.5,
-		"respect_spawn_clearing": true,
-		"collision_type": "tree",
-	}, tree_positions)
+	var offset := _world_offset()
+	var occupied: Array[Vector2] = []
 
-	_scatter_category(props_root, "Rocks", ROCK_ASSETS, rock_count, {
-		"min_normal_y": 0.55,
-		"min_scale": 0.75,
-		"max_scale": 1.55,
-		"y_sink": 0.15,
-		"slope_align": 0.45,
-		"min_spacing": 2.5,
-		"respect_spawn_clearing": true,
-		"collision_type": "rock",
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Trees", TREE_ASSETS, tree_count, {
+		"min_ny": 0.78, "min_s": 0.85, "max_s": 1.45, "sink": 0.18, "align": 0.08,
+		"spacing": 4.5, "clear_radius": spawn_clear_radius, "collision": "tree",
+		"cluster_noise": grove_noise, "cluster_threshold": -0.08,
+		"cast_shadows": true, "vis_end": 220.0,
+	}, occupied)
+
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Rocks", ROCK_ASSETS, rock_count, {
+		"min_ny": 0.55, "min_s": 0.75, "max_s": 1.55, "sink": 0.15, "align": 0.45,
+		"spacing": 2.5, "clear_radius": spawn_clear_radius, "collision": "rock",
+		"cast_shadows": true, "vis_end": 160.0,
 	})
 
-	_scatter_category(props_root, "Bushes", BUSH_ASSETS, bush_count, {
-		"min_normal_y": 0.74,
-		"min_scale": 0.80,
-		"max_scale": 1.35,
-		"y_sink": 0.08,
-		"slope_align": 0.25,
-		"min_spacing": 1.2,
-		"respect_spawn_clearing": false,
-		"collision_type": "none",
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Bushes", BUSH_ASSETS, bush_count, {
+		"min_ny": 0.74, "min_s": 0.80, "max_s": 1.35, "sink": 0.08, "align": 0.25,
+		"spacing": 1.0, "cluster_noise": grove_noise, "cluster_threshold": -0.15,
+		"cast_shadows": true, "vis_end": 130.0,
 	})
 
-	_scatter_category(props_root, "GroundCover", GROUND_COVER_ASSETS, ground_cover_count, {
-		"min_normal_y": 0.70,
-		"min_scale": 0.75,
-		"max_scale": 1.40,
-		"y_sink": 0.04,
-		"slope_align": 0.55,
-		"min_spacing": 0.0,
-		"respect_spawn_clearing": false,
-		"collision_type": "none",
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "GroundCover", GROUND_COVER_ASSETS, ground_cover_count, {
+		"min_ny": 0.70, "min_s": 0.75, "max_s": 1.40, "sink": 0.04, "align": 0.55,
+		"cast_shadows": false, "vis_end": 75.0,
 	})
 
-
-func _scatter_category(
-	parent: Node3D,
-	category_name: String,
-	asset_files: Array[String],
-	target_count: int,
-	cfg: Dictionary,
-	occupied_out: Array[Vector2] = []
-) -> void:
-	if target_count <= 0 or asset_files.is_empty():
-		return
-
-	var scenes: Array[PackedScene] = []
-	var scene_names: Array[String] = []
-	for file_name in asset_files:
-		var scene := _get_cached_scene(NATURE_ASSET_DIR + file_name)
-		if scene != null:
-			scenes.append(scene)
-			scene_names.append(file_name)
-
-	if scenes.is_empty():
-		return
-
-	var container := Node3D.new()
-	container.name = category_name
-	parent.add_child(container)
-
-	var half := world_size * 0.47
-	var min_normal_y: float = cfg["min_normal_y"]
-	var min_scale: float = cfg["min_scale"]
-	var max_scale: float = cfg["max_scale"]
-	var y_sink: float = cfg["y_sink"]
-	var slope_align: float = cfg["slope_align"]
-	var min_spacing: float = cfg["min_spacing"]
-	var min_spacing_sq := min_spacing * min_spacing
-	var respect_clearing: bool = cfg["respect_spawn_clearing"]
-	var clear_sq := spawn_clear_radius * spawn_clear_radius
-	var collision_type: String = cfg["collision_type"]
-
-	var placed_positions: Array[Vector2] = occupied_out
-	var placed := 0
-	var attempts := 0
-	var max_attempts := target_count * 6
-
-	while placed < target_count and attempts < max_attempts:
-		attempts += 1
-		var x := _rng.randf_range(-half, half)
-		var z := _rng.randf_range(-half, half)
-		var pos_2d := Vector2(x, z)
-
-		if respect_clearing and pos_2d.length_squared() < clear_sq:
-			continue
-
-		var normal := _get_terrain_normal(x, z)
-		if normal.y < min_normal_y:
-			continue
-
-		var y_surface := get_terrain_height(x, z)
-		if collision_type != "rock" and y_surface < water_level + 0.35:
-			continue
-
-		if min_spacing > 0.0 and _is_too_close(pos_2d, placed_positions, min_spacing_sq):
-			continue
-
-		var pick := _rng.randi_range(0, scenes.size() - 1)
-		var instance := scenes[pick].instantiate()
-		if not (instance is Node3D):
-			instance.queue_free()
-			continue
-
-		var prop := instance as Node3D
-		var y := y_surface - y_sink
-		var scale_val := _rng.randf_range(min_scale, max_scale)
-		var up_dir := Vector3.UP.lerp(normal, slope_align).normalized()
-		var tilt_q := Quaternion(Vector3.UP, up_dir)
-		var yaw_q := Quaternion(Vector3.UP, _rng.randf_range(0.0, TAU))
-		var basis := Basis(tilt_q * yaw_q).scaled(Vector3.ONE * scale_val)
-
-		prop.transform = Transform3D(basis, Vector3(x, y, z))
-		_add_prop_collision(prop, collision_type, scene_names[pick])
-		container.add_child(prop)
-
-		if min_spacing > 0.0:
-			placed_positions.append(pos_2d)
-		placed += 1
-
-
-func _get_cached_scene(path: String) -> PackedScene:
-	if _scene_cache.has(path):
-		return _scene_cache[path] as PackedScene
-	if not ResourceLoader.exists(path):
-		return null
-	var res := load(path)
-	if res is PackedScene:
-		_scene_cache[path] = res
-		return res as PackedScene
-	return null
-
-
-func _is_too_close(pos: Vector2, existing: Array[Vector2], min_dist_sq: float) -> bool:
-	for other in existing:
-		if pos.distance_squared_to(other) < min_dist_sq:
-			return true
-	return false
-
-
-func _add_prop_collision(prop: Node3D, collision_type: String, asset_name: String) -> void:
-	if collision_type == "tree":
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.45
-		cyl.height = 4.0
-		shape.shape = cyl
-		shape.position = Vector3(0.0, 2.0, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
-	elif collision_type == "rock" and asset_name.begins_with("Rock Medium"):
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var sphere := SphereShape3D.new()
-		sphere.radius = 0.75
-		shape.shape = sphere
-		shape.position = Vector3(0.0, 0.4, 0.0)
-		body.add_child(shape)
-		prop.add_child(body)
+	# Riverbank rocks & lush water-edge plants
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "RiverbankRocks", [
+		"Rock Path Round Small.glb", "Rock Path Round Wide.glb", "Rock Medium.glb", "Pebble Round.glb",
+	], 45, {
+		"min_ny": 0.60, "min_s": 0.80, "max_s": 1.45, "sink": 0.14, "align": 0.45,
+		"min_y": water_level + 0.10, "min_river": 0.06, "collision": "rock",
+		"cast_shadows": false, "vis_end": 110.0,
+	})
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "RiverbankPlants", [
+		"Fern.glb", "Tall Grass.glb", "Grass Wispy.glb", "Plant Big.glb",
+	], 70, {
+		"min_ny": 0.68, "min_s": 0.80, "max_s": 1.40, "sink": 0.05, "align": 0.35,
+		"min_y": water_level + 0.15, "min_river": 0.06,
+		"cast_shadows": false, "vis_end": 85.0,
+	})
