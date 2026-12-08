@@ -221,29 +221,32 @@ func _build_distant_mountain_ring(parent: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var segments := 48
-	var inner_r := 760.0
-	var outer_r := 920.0
-	var base_y := -12.0
+	# Square is +-750m (corners at ~1060m), so place distant peaks well outside at 1120-1320m
+	var inner_r := 1120.0
+	var outer_r := 1320.0
+	var base_y := -18.0
 
 	for i in range(segments):
 		var a0 := float(i) / float(segments) * TAU
 		var a1 := float(i + 1) / float(segments) * TAU
 		var am := (a0 + a1) * 0.5
-		var peak_h := 78.0 + sin(float(i) * 2.3) * 28.0 + cos(float(i) * 4.1) * 16.0
+		var peak_h := 115.0 + sin(float(i) * 2.3) * 38.0 + cos(float(i) * 4.1) * 22.0
 
 		var v_in0 := Vector3(cos(a0) * inner_r, base_y, sin(a0) * inner_r)
 		var v_in1 := Vector3(cos(a1) * inner_r, base_y, sin(a1) * inner_r)
+		var v_mid := Vector3(cos(am) * (inner_r - 35.0), base_y, sin(am) * (inner_r - 35.0))
 		var v_peak := Vector3(cos(am) * ((inner_r + outer_r) * 0.5), peak_h, sin(am) * ((inner_r + outer_r) * 0.5))
 
 		var c_base := Color(0.36, 0.42, 0.50)
-		var c_peak := Color(0.88, 0.92, 0.97)
-		var n := (v_in1 - v_in0).cross(v_peak - v_in0).normalized()
-		if n.y < 0.0:
-			n = -n
+		var c_peak := Color(0.90, 0.94, 0.99)
 
-		st.set_normal(n); st.set_color(c_base); st.add_vertex(v_in0)
-		st.set_normal(n); st.set_color(c_peak); st.add_vertex(v_peak)
-		st.set_normal(n); st.set_color(c_base); st.add_vertex(v_in1)
+		for tri in [[v_in0, v_mid, v_peak], [v_mid, v_in1, v_peak]]:
+			var n := (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+			if n.y < 0.0:
+				n = -n
+			st.set_normal(n); st.set_color(c_base); st.add_vertex(tri[0])
+			st.set_normal(n); st.set_color(c_base); st.add_vertex(tri[1])
+			st.set_normal(n); st.set_color(c_peak); st.add_vertex(tri[2])
 
 	var ring := MeshInstance3D.new()
 	ring.name = "DistantMountainRing"
