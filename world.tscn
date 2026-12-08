@@ -1,10 +1,6 @@
 [gd_scene format=3 uid="uid://chjieip58i5v4"]
 
-[ext_resource type="PackedScene" uid="uid://cnorvnr5sdlkm" path="res://forest_world.tscn" id="1_f3sb7"]
-[ext_resource type="Script" path="res://biome_terrain_chunk.gd" id="2_chunk"]
-[ext_resource type="Resource" uid="uid://dgadb5ddbmx2x" path="res://biomes/snow_biome.tres" id="3_sbiome"]
-[ext_resource type="Resource" uid="uid://b7uhodys7gqh0" path="res://biomes/desert_biome.tres" id="4_dbiome"]
-[ext_resource type="Resource" uid="uid://djo842nd31yyp" path="res://biomes/plains_biome.tres" id="4_pbiome"]
+[ext_resource type="Script" path="res://world_chunk_streamer.gd" id="1_stream"]
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://assets/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="5_036b0"]
 [ext_resource type="Script" uid="uid://vem32q0cb70g" path="res://world_atmosphere.gd" id="6_atm"]
 [ext_resource type="PackedScene" uid="uid://c7xnggqp13lrd" path="res://assets/Medieval Village Pack-glb/Gazebo.glb" id="8_il2jm"]
@@ -112,26 +108,8 @@ adjustment_saturation = 1.2
 [node name="World" type="Node3D" unique_id=1049028459]
 script = ExtResource("6_atm")
 
-[node name="ForestWorld" parent="." unique_id=992208628 instance=ExtResource("1_f3sb7")]
-create_environment = false
-
-[node name="SnowWorld" type="Node3D" parent="." unique_id=1066403410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)
-script = ExtResource("2_chunk")
-biome_settings = ExtResource("3_sbiome")
-biome_grid_coord = Vector2i(0, -1)
-
-[node name="DesertWorld" type="Node3D" parent="." unique_id=509563634]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, -250)
-script = ExtResource("2_chunk")
-biome_settings = ExtResource("4_dbiome")
-biome_grid_coord = Vector2i(1, -1)
-
-[node name="PlainsWorld" type="Node3D" parent="." unique_id=1732485153]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 0)
-script = ExtResource("2_chunk")
-biome_settings = ExtResource("4_pbiome")
-biome_grid_coord = Vector2i(1, 0)
+[node name="TerrainStreamer" type="Node3D" parent="."]
+script = ExtResource("1_stream")
 
 [node name="ProtoController" parent="." unique_id=1547455696 instance=ExtResource("5_036b0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262.60953, 0.4485588, 0.60180086)
