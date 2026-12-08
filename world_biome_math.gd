@@ -163,9 +163,10 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 	# --- Interior Mountains in Forest & Snow (traversable through sides & middle) ---
 	var wp_raw := Vector2(wx, wz)
 	var interior_m := 0.0
-	for m_peak in [Vector2(-360.0, 360.0), Vector2(-150.0, 390.0), Vector2(-360.0, -360.0), Vector2(-150.0, -390.0)]:
-		var rel := wp_raw - m_peak
-		var dm := rel.length()
+	for peak_item in [Vector2(-360.0, 360.0), Vector2(-150.0, 390.0), Vector2(-360.0, -360.0), Vector2(-150.0, -390.0)]:
+		var m_peak: Vector2 = peak_item
+		var rel: Vector2 = wp_raw - m_peak
+		var dm: float = rel.length()
 		# Gentle walkable ring + open middle valley + traversable east/west/south/north side saddles
 		var outer_rise := 1.0 - smoothstep(22.0, 92.0, dm)
 		var inner_bowl := smoothstep(14.0, 30.0, dm)
@@ -176,8 +177,9 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 		h += smoothstep(0.0, 1.0, interior_m) * (10.5 + pow(m_ridge, 1.2) * 9.5)
 
 	# Carve walkable cave-tunnel passes into each mountain's inner valley
-	for cave_pos in [Vector2(-360.0, 322.0), Vector2(-150.0, 352.0), Vector2(-360.0, -322.0), Vector2(-150.0, -352.0)]:
-		var dc := wp_raw.distance_to(cave_pos)
+	for cave_item in [Vector2(-360.0, 322.0), Vector2(-150.0, 352.0), Vector2(-360.0, -322.0), Vector2(-150.0, -352.0)]:
+		var cave_pos: Vector2 = cave_item
+		var dc: float = wp_raw.distance_to(cave_pos)
 		if dc < 24.0:
 			var cave_cut := 1.0 - smoothstep(8.0, 24.0, dc)
 			h -= cave_cut * 12.0
