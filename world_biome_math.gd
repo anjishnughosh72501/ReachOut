@@ -26,6 +26,18 @@ const PATH_LINKS: Array = [
 	[LANDMARK_DESERT_CANYON, LANDMARK_GOAL_CITY],
 ]
 
+const SECONDARY_PATHS: Array = [
+	[Vector2(0.0, 245.0), Vector2(15.0, 45.0)],
+	[Vector2(15.0, 45.0), LANDMARK_PLAINS],
+	[LANDMARK_SNOW_PASS, Vector2(-420.0, -120.0)],
+]
+
+const SECRET_PATHS: Array = [
+	[Vector2(275.0, 120.0), Vector2(265.0, 10.0)],
+	[Vector2(265.0, 10.0), Vector2(240.0, -130.0)],
+	[LANDMARK_FOREST_VALLEY, Vector2(-420.0, 380.0)],
+]
+
 const VILLAGE_BLDG_OFFSETS: Array[Vector2] = [
 	Vector2(-18.0, -16.0),
 	Vector2(18.0, -13.0),
@@ -141,7 +153,10 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 
 	# --- Sand Dune Mountains between Plains (z>0) and Desert (z<0) ---
 	# Guides player to rotate: Plains -> Forest -> Snow -> Desert -> Goal City
-	var dune_wall := (1.0 - smoothstep(0.0, 82.0, absf(dz))) * smoothstep(20.0, 140.0, dx)
+	# Secret Dune Cleft at (265, 10) lowers the wall slightly for a hidden pass
+	var cleft_dist := Vector2(wx - 265.0, wz - 10.0).length()
+	var cleft_cut := 1.0 - smoothstep(10.0, 34.0, cleft_dist)
+	var dune_wall := (1.0 - smoothstep(0.0, 82.0, absf(dz))) * smoothstep(20.0, 140.0, dx) * (1.0 - cleft_cut * 0.85)
 	if dune_wall > 0.001:
 		var wall_ridge := 1.0 - absf(_dune_noise.get_noise_2d(wx * 0.9, wz * 1.8))
 		h += smoothstep(0.0, 1.0, dune_wall) * (16.0 + pow(wall_ridge, 1.2) * 14.0)
@@ -228,8 +243,15 @@ func sample(wx: float, wz: float) -> Dictionary:
 
 func get_path_mask(wx: float, wz: float, half_width: float = 3.5) -> float:
 	var pt := Vector2(wx, wz)
+	var best := _sample_path_list(pt, PATH_LINKS, half_width, 26.0)
+	best = maxf(best, _sample_path_list(pt, SECONDARY_PATHS, half_width * 0.72, 16.0))
+	best = maxf(best, _sample_path_list(pt, SECRET_PATHS, half_width * 0.55, 12.0))
+	return best
+
+
+func _sample_path_list(pt: Vector2, links: Array, half_width: float, sway_amp: float) -> float:
 	var best := 0.0
-	for link in PATH_LINKS:
+	for link in links:
 		var a: Vector2 = link[0]
 		var b: Vector2 = link[1]
 		var ab := b - a
@@ -239,7 +261,7 @@ func get_path_mask(wx: float, wz: float, half_width: float = 3.5) -> float:
 		var t := clampf((pt - a).dot(ab) / len_sq, 0.0, 1.0)
 		var proj := a + ab * t
 		var perp := Vector2(-ab.y, ab.x).normalized()
-		var sway := sin(t * PI * 3.0) * 26.0 * sin(t * PI)
+		var sway := sin(t * PI * 3.0) * sway_amp * sin(t * PI)
 		var dist := pt.distance_to(proj + perp * sway)
 		var m := 1.0 - smoothstep(half_width * 0.45, half_width, dist)
 		if m > best:
@@ -253,9 +275,13 @@ func is_near_landmark_or_path(wx: float, wz: float, path_half_width: float = 4.5
 		var flat_r: float = pad["flat_r"]
 		if wp.distance_to(pad["pos"]) < flat_r + 2.5:
 			return true
-	# Keep bridges and route waypoints clear of random trees/rocks
-	for extra_pos in [Vector2(0.0, 245.0), Vector2(110.0, -310.0), Vector2(-260.0, -10.0), Vector2(-110.0, -275.0), Vector2(200.0, -325.0)]:
-		if wp.distance_to(extra_pos) < 9.0:
+	# Keep bridges, route waypoints, and secret/secondary discoveries clear
+	for extra_pos in [
+		Vector2(0.0, 245.0), Vector2(110.0, -310.0), Vector2(-260.0, -10.0),
+		Vector2(-110.0, -275.0), Vector2(200.0, -325.0),
+		Vector2(15.0, 45.0), Vector2(-420.0, -120.0), Vector2(265.0, 10.0), Vector2(-420.0, 380.0),
+	]:
+		if wp.distance_to(extra_pos) < 9.5:
 			return true
 	return get_path_mask(wx, wz, path_half_width) > 0.12
 

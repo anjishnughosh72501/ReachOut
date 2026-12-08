@@ -58,6 +58,7 @@ func _generate_landmarks() -> void:
 	_build_desert_canyon(root)
 	_build_goal_city(root)
 	_build_waypoints(root)
+	_build_secondary_and_secret_discoveries(root)
 	_build_distant_mountain_ring(root)
 	_build_connecting_paths(root)
 
@@ -226,6 +227,34 @@ func _build_waypoints(parent: Node3D) -> void:
 		var p: Vector2 = s["pos"]
 		_place_prefab(grp, PREFAB_DIR + s["asset"], p, 0.4)
 		_place_prefab(grp, PREFAB_DIR + s["extra"], p + Vector2(4.5, 3.5), 1.1)
+
+
+func _build_secondary_and_secret_discoveries(parent: Node3D) -> void:
+	var grp := Node3D.new()
+	grp.name = "SecondaryAndSecretRoutes"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	# Secondary: Riverside Scenic Overlook (15, 45)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", Vector2(15.0, 45.0), -1.2)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", Vector2(19.0, 47.0), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", Vector2(11.0, 42.0), 0.7)
+
+	# Secondary: Western Highland Cliff Overlook (-420, -120)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", Vector2(-420.0, -120.0), 0.8)
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", Vector2(-424.0, -116.0), 0.8)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", Vector2(-415.0, -124.0), 1.4)
+
+	# Secret: Hidden Dune Cleft Oasis (265, 10)
+	_place_prefab(grp, PREFAB_DIR + "cart.tscn", Vector2(265.0, 10.0), 0.6)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", Vector2(268.0, 12.0), 0.2)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", Vector2(262.0, 8.0), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", Vector2(270.0, 6.0), 1.1)
+
+	# Secret: Hidden Whispering Woods Shrine Clearing (-420, 380)
+	_place_prefab(grp, PREFAB_DIR + "gazebo.tscn", Vector2(-420.0, 380.0), 0.9)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", Vector2(-414.0, 384.0), -0.6)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", Vector2(-425.0, 376.0), 0.0)
 
 
 func _place_prefab(parent: Node3D, path: String, pos_2d: Vector2, rot_y: float) -> void:
