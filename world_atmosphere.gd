@@ -1,10 +1,19 @@
 @tool
 extends Node3D
 
+signal biome_changed(new_biome: String)
+signal ground_type_changed(new_ground: String)
+signal route_changed(new_route: String)
+
 @export_group("World Alignment")
 @export var world_seed: int = 42
-@export var world_size: float = 250.0
+@export var world_size: float = 1500.0
 @export var water_level: float = -3.2
+
+@export_group("State Hooks")
+@export var current_biome: String = "Plains"
+@export var ground_type: String = "grass"
+@export var route_entered: String = "start_plains"
 
 @export_group("Biome Presets")
 @export var forest_settings: BiomeSettings = preload("res://biomes/forest_biome.tres")
@@ -79,8 +88,26 @@ func _process(delta: float) -> void:
 	var t := 1.0 - exp(-blend_speed * clampf(delta, 0.0, 0.25))
 	_apply_atmosphere_at(focus_pos, t)
 
-	if not Engine.is_editor_hint() and enable_weather_particles:
-		_update_weather_particles(focus_pos)
+	if not Engine.is_editor_hint():
+		_update_hooks(focus_pos)
+		if enable_weather_particles:
+			_update_weather_particles(focus_pos)
+
+
+func _update_hooks(pos: Vector3) -> void:
+	var hooks := _math.get_biome_and_ground_hooks(pos.x, pos.z)
+	var b: String = hooks["biome"]
+	var g: String = hooks["ground_type"]
+	var r: String = hooks["route"]
+	if b != current_biome:
+		current_biome = b
+		biome_changed.emit(b)
+	if g != ground_type:
+		ground_type = g
+		ground_type_changed.emit(g)
+	if r != route_entered:
+		route_entered = r
+		route_changed.emit(r)
 
 
 func _get_focus_position() -> Vector3:

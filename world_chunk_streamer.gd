@@ -2,16 +2,19 @@
 extends Node3D
 class_name WorldChunkStreamer
 
+@export_tool_button("Refresh Editor Preview") var refresh_editor_button = _build_editor_preview
+
 @export_group("Streaming")
 @export var chunk_size: float = 64.0
 @export_range(2, 6) var view_radius_chunks: int = 3
 @export_range(1, 2) var collision_radius_chunks: int = 1
 @export_range(1, 4) var max_chunks_applied_per_frame: int = 2
+@export_range(2, 12) var editor_preview_radius_chunks: int = 11
 @export var player_path: NodePath = NodePath("../ProtoController")
 
 @export_group("World Generation")
 @export var world_seed: int = 42
-@export var world_size: float = 250.0
+@export var world_size: float = 1500.0
 @export var water_level: float = -3.2
 
 @export_group("Biome Presets")
@@ -34,6 +37,10 @@ func _ready() -> void:
 	_shared_water_mat = WorldBiomeMath.build_water_material()
 	_prewarm_meshes()
 
+	if Engine.is_editor_hint():
+		_build_editor_preview()
+		return
+
 	# Preload the immediate 3x3 around spawn synchronously so player never falls on frame 1
 	var p_pos := _get_player_pos()
 	var pc := _world_to_chunk(p_pos)
@@ -41,11 +48,27 @@ func _ready() -> void:
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			var c := Vector2i(pc.x + dx, pc.y + dz)
-			var payload := _build_chunk_data(c, 0, not Engine.is_editor_hint())
+			var payload := _build_chunk_data(c, 0, true)
 			_apply_chunk_payload(payload)
 
-	if not Engine.is_editor_hint():
-		_update_streaming(pc)
+	_update_streaming(pc)
+
+
+func _build_editor_preview() -> void:
+	for coord in _active_chunks.keys():
+		var info: Dictionary = _active_chunks[coord]
+		var n: Node3D = info["node"]
+		if is_instance_valid(n):
+			n.queue_free()
+	_active_chunks.clear()
+	_last_player_chunk = Vector2i.ZERO
+
+	var r := editor_preview_radius_chunks
+	for dz in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var c := Vector2i(dx, dz)
+			var payload := _build_chunk_data(c, 2, false)
+			_apply_chunk_payload(payload)
 
 
 func _process(_delta: float) -> void:
@@ -371,7 +394,8 @@ func _apply_chunk_payload(payload: Dictionary) -> void:
 
 	# Check if chunk was already scrolled out of view while building
 	var pc := _last_player_chunk
-	if maxi(absi(coord.x - pc.x), absi(coord.y - pc.y)) > view_radius_chunks:
+	var limit := editor_preview_radius_chunks if Engine.is_editor_hint() else view_radius_chunks
+	if maxi(absi(coord.x - pc.x), absi(coord.y - pc.y)) > limit:
 		return
 
 	if _active_chunks.has(coord):

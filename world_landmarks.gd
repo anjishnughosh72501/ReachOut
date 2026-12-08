@@ -3,7 +3,7 @@ extends Node3D
 
 @export_tool_button("Generate / Refresh Landmarks & Paths") var refresh_button = _generate_landmarks
 @export var world_seed: int = 42
-@export var world_size: float = 250.0
+@export var world_size: float = 1500.0
 @export var water_level: float = -3.2
 
 const VILLAGE_DIR := "res://assets/Medieval Village Pack-glb/"
@@ -24,12 +24,10 @@ func _ready() -> void:
 
 
 func _ensure_bridge_collisions(root: Node) -> void:
-	var outpost := root.get_node_or_null("DesertMillOutpost")
-	if outpost == null:
-		return
-	for child in outpost.get_children():
-		if "Bridge" in child.scene_file_path and not _has_static_body(child):
-			_add_exact_mesh_collision(child)
+	for group in root.get_children():
+		for child in group.get_children():
+			if "Bridge" in child.scene_file_path and not _has_static_body(child):
+				_add_exact_mesh_collision(child)
 
 
 func _has_static_body(node: Node) -> bool:
@@ -55,10 +53,12 @@ func _generate_landmarks() -> void:
 	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
 	_rng.seed = world_seed + 9090
 
-	_build_forest_landmark(root)
-	_build_plains_hamlet(root)
-	_build_desert_outpost(root)
-	_build_snow_lookout(root)
+	_build_plains_start_hamlet(root)
+	_build_forest_valley(root)
+	_build_snow_pass(root)
+	_build_desert_canyon(root)
+	_build_goal_city(root)
+	_build_waypoints(root)
 	_build_connecting_paths(root)
 
 
@@ -67,10 +67,42 @@ func _set_editor_owner(node: Node) -> void:
 		node.owner = get_tree().edited_scene_root
 
 
-func _build_forest_landmark(parent: Node3D) -> void:
-	var c := WorldBiomeMath.LANDMARK_FOREST
+func _build_plains_start_hamlet(parent: Node3D) -> void:
+	var c := WorldBiomeMath.LANDMARK_PLAINS
 	var grp := Node3D.new()
-	grp.name = "ForestGazeboClearing"
+	grp.name = "PlainsStartHamlet"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	var inn_off := Vector2(-18.0, -16.0)
+	var house_off := Vector2(18.0, -13.0)
+	var smith_off := Vector2(16.0, 17.0)
+	var stand_off := Vector2(-13.5, 11.5)
+
+	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + inn_off, atan2(-inn_off.x, -inn_off.y), BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + house_off, atan2(-house_off.x, -house_off.y), BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + smith_off, atan2(-smith_off.x, -smith_off.y), BLDG_SCALE, true)
+
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, 0.65)
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + stand_off, atan2(-stand_off.x, -stand_off.y), PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false, 0.35)
+	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
+
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + inn_off + Vector2(6.5, 5.5), 0.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + inn_off + Vector2(8.0, 4.5), 0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + inn_off + Vector2(-7.5, 6.5), 0.6, PROP_SCALE, false)
+	_place_prop(grp, NATURE_DIR + "Plant Big.glb", c + inn_off + Vector2(-6.5, -5.0), 0.2, 1.4, false)
+	_place_prop(grp, NATURE_DIR + "Fern.glb", c + house_off + Vector2(5.5, 5.0), 1.1, 1.3, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + house_off + Vector2(-5.5, 5.5), 0.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + house_off + Vector2(7.0, -3.5), 1.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + smith_off + Vector2(-6.0, -4.5), 0.7, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + stand_off + Vector2(-5.5, -3.5), 0.2, PROP_SCALE, false)
+
+
+func _build_forest_valley(parent: Node3D) -> void:
+	var c := WorldBiomeMath.LANDMARK_FOREST_VALLEY
+	var grp := Node3D.new()
+	grp.name = "ForestValleyGazebo"
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
@@ -81,53 +113,24 @@ func _build_forest_landmark(parent: Node3D) -> void:
 	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-8.5, -7.5), 0.3, PROP_SCALE, true, 0.65)
 
 
-func _build_plains_hamlet(parent: Node3D) -> void:
-	var c := WorldBiomeMath.LANDMARK_PLAINS
+func _build_snow_pass(parent: Node3D) -> void:
+	var c := WorldBiomeMath.LANDMARK_SNOW_PASS
 	var grp := Node3D.new()
-	grp.name = "PlainsRiversideHamlet"
+	grp.name = "SnowHighPassLookout"
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	# Minimal 3-building riverside hamlet facing the shared central well
-	var inn_off := Vector2(-18.0, -16.0)
-	var house_off := Vector2(18.0, -13.0)
-	var smith_off := Vector2(16.0, 17.0)
-	var stand_off := Vector2(-13.5, 11.5)
-
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + inn_off, atan2(-inn_off.x, -inn_off.y), BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + house_off, atan2(-house_off.x, -house_off.y), BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + smith_off, atan2(-smith_off.x, -smith_off.y), BLDG_SCALE, true)
-
-	# Village square centerpiece & props
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, 0.65)
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + stand_off, atan2(-stand_off.x, -stand_off.y), PROP_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false, 0.35)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
-
-	# Props & green bushes tucked against building walls to ground them
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + inn_off + Vector2(6.5, 5.5), 0.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + inn_off + Vector2(8.0, 4.5), 0.9, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + inn_off + Vector2(-7.5, 6.5), 0.6, PROP_SCALE, false)
-	_place_prop(grp, NATURE_DIR + "Plant Big.glb", c + inn_off + Vector2(-6.5, -5.0), 0.2, 1.4, false)
-	_place_prop(grp, NATURE_DIR + "Fern.glb", c + house_off + Vector2(5.5, 5.0), 1.1, 1.3, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + house_off + Vector2(-5.5, 5.5), 0.2, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + house_off + Vector2(7.0, -3.5), 1.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + smith_off + Vector2(-6.0, -4.5), 0.7, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + smith_off + Vector2(-4.5, -5.5), 0.1, PROP_SCALE, false)
-	_place_prop(grp, NATURE_DIR + "Plant.glb", c + smith_off + Vector2(5.5, -4.0), 0.9, 1.4, false)
-	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + stand_off + Vector2(-5.5, -3.5), 0.2, PROP_SCALE, false)
-
-	# Pull-forward landmark visible from spawn, framed between two trees
-	var tower_pos := Vector2(172.0, 62.0)
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", tower_pos, 0.7, BLDG_SCALE, true)
-	_place_prop(grp, NATURE_DIR + "Tree.glb", tower_pos + Vector2(8.0, -11.0), 0.3, 1.35, true)
-	_place_prop(grp, NATURE_DIR + "Tree.glb", tower_pos + Vector2(-10.0, 8.0), 1.8, 1.25, true)
+	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(6.5, 5.8), 0.0, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-5.8, 4.5), 0.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-6.8, 3.2), 0.1, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(8.2, -3.8), 0.8, PROP_SCALE, false)
 
 
-func _build_desert_outpost(parent: Node3D) -> void:
-	var c := WorldBiomeMath.LANDMARK_DESERT
+func _build_desert_canyon(parent: Node3D) -> void:
+	var c := WorldBiomeMath.LANDMARK_DESERT_CANYON
 	var grp := Node3D.new()
-	grp.name = "DesertMillOutpost"
+	grp.name = "DesertCanyonOutpost"
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
@@ -138,18 +141,78 @@ func _build_desert_outpost(parent: Node3D) -> void:
 	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(5.2, 4.0), 0.3, PROP_SCALE, false)
 
 
-func _build_snow_lookout(parent: Node3D) -> void:
-	var c := WorldBiomeMath.LANDMARK_SNOW
+func _build_goal_city(parent: Node3D) -> void:
+	var c := WorldBiomeMath.LANDMARK_GOAL_CITY
 	var grp := Node3D.new()
-	grp.name = "SnowBellLookout"
+	grp.name = "GoalMainCity"
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(6.5, 5.8), 0.0, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-5.8, 4.5), 0.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-6.8, 3.2), 0.1, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(8.2, -3.8), 0.8, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-20.0, -18.0), 0.5, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(20.0, -15.0), -0.7, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(18.0, 18.0), -2.4, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c + Vector2(-18.0, 18.0), 2.3, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.0, PROP_SCALE, true, 0.65)
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-10.0, 7.0), 0.9, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(10.0, 6.0), -0.9, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(0.0, -10.0), 0.0, PROP_SCALE, false)
+
+	# Cheap distant goal beacon spire (always visible from spawn 1000+ m away)
+	var spire := _build_distant_goal_spire()
+	var gy := _math.get_height(c.x, c.y)
+	spire.position = Vector3(c.x, gy, c.y)
+	grp.add_child(spire)
+	_set_editor_owner(spire)
+
+
+func _build_waypoints(parent: Node3D) -> void:
+	var grp := Node3D.new()
+	grp.name = "RouteWaypoints"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	# Interest points every ~220-260m (30-60s of walking) along the rotation
+	var stops := [
+		{"pos": Vector2(0.0, 245.0), "asset": "Bonfire.glb", "extra": "Bench.glb"},
+		{"pos": Vector2(-260.0, -10.0), "asset": "Rocks.glb", "extra": "Bonfire.glb"},
+		{"pos": Vector2(-110.0, -275.0), "asset": "Cart.glb", "extra": "Crate.glb"},
+		{"pos": Vector2(200.0, -325.0), "asset": "Bonfire.glb", "extra": "Fence.glb"},
+	]
+	for s in stops:
+		var p: Vector2 = s["pos"]
+		_place_prop(grp, VILLAGE_DIR + s["asset"], p, 0.4, PROP_SCALE, false)
+		_place_prop(grp, VILLAGE_DIR + s["extra"], p + Vector2(4.5, 3.5), 1.1, PROP_SCALE, false)
+
+
+func _build_distant_goal_spire() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base_r := 4.5
+	var top_y := 58.0
+	var sides := 6
+	var apex := Vector3(0.0, top_y, 0.0)
+	for i in range(sides):
+		var a0 := float(i) / float(sides) * TAU
+		var a1 := float(i + 1) / float(sides) * TAU
+		var v0 := Vector3(cos(a0) * base_r, 0.0, sin(a0) * base_r)
+		var v1 := Vector3(cos(a1) * base_r, 0.0, sin(a1) * base_r)
+		var n := (v0 + v1).normalized()
+		st.set_normal(n); st.add_vertex(v0)
+		st.set_normal(n); st.add_vertex(v1)
+		st.set_normal(Vector3.UP); st.add_vertex(apex)
+
+	var mi := MeshInstance3D.new()
+	mi.name = "GoalBeaconSpire"
+	mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.78, 0.32)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.82, 0.35)
+	mat.emission_energy_multiplier = 0.6
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 0.0
+	return mi
 
 
 func _place_prop(
@@ -189,7 +252,6 @@ func _add_exact_mesh_collision(node: Node) -> void:
 func _build_connecting_paths(parent: Node3D) -> void:
 	var stone_xforms: Array[Transform3D] = []
 	var pebble_xforms: Array[Transform3D] = []
-	var edge_bush_xforms: Array[Transform3D] = []
 
 	for link in WorldBiomeMath.PATH_LINKS:
 		var a: Vector2 = link[0]
@@ -197,15 +259,14 @@ func _build_connecting_paths(parent: Node3D) -> void:
 		var ab := b - a
 		var dist := ab.length()
 		var perp := Vector2(-ab.y, ab.x).normalized()
-		var steps := int(dist / 3.2)
+		var steps := int(dist / 5.0)
 
 		for s in range(3, steps - 2):
 			var t := float(s) / float(steps)
-			var sway := sin(t * PI * 3.0) * 14.0 * sin(t * PI)
+			var sway := sin(t * PI * 3.0) * 26.0 * sin(t * PI)
 			var center := a + ab * t + perp * sway
 
-			# Stepping stone along the path
-			var pt := center + perp * _rng.randf_range(-1.4, 1.4)
+			var pt := center + perp * _rng.randf_range(-1.5, 1.5)
 			var y := _math.get_height(pt.x, pt.y)
 			if y < water_level + 0.05:
 				continue
@@ -222,25 +283,13 @@ func _build_connecting_paths(parent: Node3D) -> void:
 			else:
 				pebble_xforms.append(xform)
 
-			# Occasional framing bush/flower just outside the path edge
-			if s % 4 == 0:
-				var side := 1.0 if _rng.randf() > 0.5 else -1.0
-				var ep := center + perp * (side * _rng.randf_range(3.8, 5.2))
-				var ey := _math.get_height(ep.x, ep.y)
-				if ey >= water_level + 0.35:
-					var esc := _rng.randf_range(0.8, 1.25)
-					edge_bush_xforms.append(Transform3D(
-						Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * esc),
-						Vector3(ep.x, ey - 0.08, ep.y)
-					))
-
 	var path_grp := Node3D.new()
 	path_grp.name = "ConnectingPaths"
 	parent.add_child(path_grp)
+	_set_editor_owner(path_grp)
 
 	_spawn_path_multimesh(path_grp, "PathStones", NATURE_DIR + "Rock Path Round Small.glb", stone_xforms, 75.0)
 	_spawn_path_multimesh(path_grp, "PathPebbles", NATURE_DIR + "Pebble Round.glb", pebble_xforms, 55.0)
-	_spawn_path_multimesh(path_grp, "PathEdgeBushes", NATURE_DIR + "Fern.glb", edge_bush_xforms, 85.0)
 
 
 func _spawn_path_multimesh(parent: Node3D, label: String, glb_path: String, xforms: Array[Transform3D], vis_end: float) -> void:
@@ -264,3 +313,4 @@ func _spawn_path_multimesh(parent: Node3D, label: String, glb_path: String, xfor
 		mm_inst.visibility_range_end = vis_end
 		mm_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		parent.add_child(mm_inst)
+		_set_editor_owner(mm_inst)
