@@ -6,6 +6,7 @@ const NATURE_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
 
 static var _scene_cache: Dictionary = {}
 static var _mesh_cache: Dictionary = {}
+static var _rock_shape_cache: Dictionary = {}
 
 
 static func scatter_chunked(
@@ -78,7 +79,7 @@ static func scatter_chunked(
 	var col_type: String = cfg.get("collision", "none")
 
 	var col_transforms: Array[Transform3D] = []
-	var col_names: Array[String] = []
+	var col_variants: Array[int] = []
 
 	var placed := 0
 	var tries := 0
@@ -130,7 +131,7 @@ static func scatter_chunked(
 
 		if col_type != "none":
 			col_transforms.append(xform)
-			col_names.append(valid_names[pick])
+			col_variants.append(pick)
 		if spacing > 0.0:
 			occupied_out.append(p2)
 		placed += 1
@@ -176,7 +177,7 @@ static func scatter_chunked(
 		body.name = label + "_Colliders"
 		container.add_child(body)
 		for i in range(col_transforms.size()):
-			_append_collider(body, col_transforms[i], col_type, col_names[i])
+			_append_collider(body, col_transforms[i], col_type, variant_meshes[col_variants[i]], NATURE_DIR + valid_names[col_variants[i]])
 
 
 static func _pick_weighted(rng: RandomNumberGenerator, weights: Array[float], weight_sum: float) -> int:
@@ -196,9 +197,9 @@ static func _too_close(p: Vector2, arr: Array[Vector2], dist_sq: float) -> bool:
 	return false
 
 
-static func _append_collider(body: StaticBody3D, xform: Transform3D, col_type: String, asset_name: String) -> void:
-	var sc := xform.basis.get_scale().x
+static func _append_collider(body: StaticBody3D, xform: Transform3D, col_type: String, entries: Array[Dictionary], path_key: String) -> void:
 	if col_type == "tree":
+		var sc := xform.basis.get_scale().x
 		var col_shape := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
 		cyl.radius = 0.42 * sc
@@ -206,13 +207,20 @@ static func _append_collider(body: StaticBody3D, xform: Transform3D, col_type: S
 		col_shape.shape = cyl
 		col_shape.position = xform.origin + Vector3(0.0, 2.0 * sc, 0.0)
 		body.add_child(col_shape)
-	elif col_type == "rock" and asset_name.begins_with("Rock Medium"):
-		var col_shape := CollisionShape3D.new()
-		var sph := SphereShape3D.new()
-		sph.radius = 0.72 * sc
-		col_shape.shape = sph
-		col_shape.position = xform.origin + Vector3(0.0, 0.4 * sc, 0.0)
-		body.add_child(col_shape)
+	elif col_type == "rock":
+		for e_idx in range(entries.size()):
+			var entry: Dictionary = entries[e_idx]
+			var key := "%s#%d" % [path_key, e_idx]
+			var shape: Shape3D = _rock_shape_cache.get(key, null)
+			if shape == null:
+				var mesh: Mesh = entry["mesh"]
+				shape = mesh.create_convex_shape()
+				_rock_shape_cache[key] = shape
+			if shape != null:
+				var col_shape := CollisionShape3D.new()
+				col_shape.shape = shape
+				col_shape.transform = xform * (entry["transform"] as Transform3D)
+				body.add_child(col_shape)
 
 
 static func _get_mesh_entries(path: String, snow_tint: bool) -> Array[Dictionary]:

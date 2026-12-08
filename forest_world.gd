@@ -175,8 +175,6 @@ func _generate_world() -> void:
 	if create_environment:
 		_setup_environment(generated_root)
 	_create_terrain(generated_root)
-	if grass_count > 0:
-		_create_grass(generated_root)
 	if scatter_nature_assets:
 		_scatter_nature_assets(generated_root)
 
@@ -356,101 +354,6 @@ func _create_terrain(parent: Node3D) -> void:
 		parent.add_child(water_mi)
 
 
-func _create_grass(parent: Node3D) -> void:
-	var mm_instance := MultiMeshInstance3D.new()
-	mm_instance.name = "GrassField"
-	mm_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _build_grass_tuft_mesh()
-	mm.instance_count = grass_count
-
-	var half := world_size * 0.48
-	var placed := 0
-	var attempts := 0
-
-	while placed < grass_count and attempts < grass_count * 4:
-		attempts += 1
-		var x := _rng.randf_range(-half, half)
-		var z := _rng.randf_range(-half, half)
-
-		var normal := _get_terrain_normal(x, z)
-		if normal.y < 0.78:
-			continue
-
-		var density := _grass_noise.get_noise_2d(x, z)
-		if density < -0.2 and _rng.randf() > 0.2:
-			continue
-
-		var y_surface := get_terrain_height(x, z)
-		if y_surface < water_level + 0.35:
-			continue
-		var y := y_surface - 0.06
-		var rot_y := _rng.randf_range(0.0, TAU)
-		var scale_y := _rng.randf_range(0.65, 1.55)
-		var scale_xz := _rng.randf_range(0.75, 1.35)
-
-		var basis := Basis.from_euler(Vector3(0.0, rot_y, 0.0))
-		basis = basis.scaled(Vector3(scale_xz, scale_y, scale_xz))
-
-		mm.set_instance_transform(placed, Transform3D(basis, Vector3(x, y, z)))
-		placed += 1
-
-	mm.visible_instance_count = placed
-	mm_instance.multimesh = mm
-	mm_instance.material_override = _create_grass_shader_material()
-	parent.add_child(mm_instance)
-
-
-func _build_grass_tuft_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	var w := 0.20
-	var h := 0.70
-	var up := Vector3.UP
-
-	st.set_normal(up); st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(-w, 0.0, 0.0))
-	st.set_normal(up); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(w, 0.0, 0.0))
-	st.set_normal(up); st.set_uv(Vector2(0.5, 0.0)); st.add_vertex(Vector3(0.0, h, 0.0))
-
-	st.set_normal(up); st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(0.0, 0.0, -w))
-	st.set_normal(up); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(0.0, 0.0, w))
-	st.set_normal(up); st.set_uv(Vector2(0.5, 0.0)); st.add_vertex(Vector3(0.0, h, 0.0))
-
-	return st.commit()
-
-
-func _create_grass_shader_material() -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
-	shader_type spatial;
-	render_mode cull_disabled;
-
-	uniform vec3 color_bottom : source_color = vec3(0.10, 0.22, 0.06);
-	uniform vec3 color_top : source_color = vec3(0.30, 0.54, 0.15);
-	uniform float wind_speed = 1.8;
-	uniform float wind_strength = 0.14;
-
-	void vertex() {
-		float tip_factor = 1.0 - UV.y;
-		vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float sway = sin(TIME * wind_speed + world_pos.x * 0.35 + world_pos.z * 0.35);
-		VERTEX.x += sway * wind_strength * tip_factor;
-		VERTEX.z += cos(TIME * wind_speed * 0.7 + world_pos.z * 0.45) * (wind_strength * 0.5) * tip_factor;
-	}
-
-	void fragment() {
-		ALBEDO = mix(color_top, color_bottom, UV.y);
-		ROUGHNESS = 0.85;
-	}
-	"""
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	return mat
-
-
 func _ensure_camera() -> void:
 	if get_viewport().get_camera_3d() == null:
 		var cam := Camera3D.new()
@@ -493,8 +396,23 @@ func _scatter_nature_assets(parent: Node3D) -> void:
 		"cast_shadows": false, "vis_end": 85.0,
 	})
 
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "SmallBushes", [
+		"Bush with Flowers.glb", "Grass.glb", "Tall Grass.glb", "Fern.glb",
+	], mini(grass_count, 1100), {
+		"min_ny": 0.74, "min_s": 0.30, "max_s": 0.55, "sink": 0.05, "align": 0.35,
+		"cluster_noise": _grass_noise, "cluster_threshold": -0.15,
+		"cast_shadows": false, "vis_end": 70.0,
+	})
+
+	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Pebbles", [
+		"Pebble Round.glb", "Pebble Square.glb", "Pebble Round-icVsN3lmVy.glb", "Pebble Square-2YtLzwgsWp.glb",
+	], 280, {
+		"min_ny": 0.65, "min_s": 0.55, "max_s": 1.15, "sink": 0.04, "align": 0.55,
+		"cast_shadows": false, "vis_end": 50.0,
+	})
+
 	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "GroundCover", GROUND_COVER_ASSETS, ground_cover_count, {
-		"min_ny": 0.70, "min_s": 0.80, "max_s": 1.45, "sink": 0.04, "align": 0.55,
+		"min_ny": 0.70, "min_s": 0.24, "max_s": 0.44, "sink": 0.03, "align": 0.55,
 		"cast_shadows": false, "vis_end": 55.0,
 	})
 

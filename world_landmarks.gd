@@ -16,8 +16,29 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	if get_node_or_null("_GeneratedLandmarks") == null:
+	var existing := get_node_or_null("_GeneratedLandmarks")
+	if existing == null:
 		_generate_landmarks()
+	else:
+		_ensure_bridge_collisions(existing)
+
+
+func _ensure_bridge_collisions(root: Node) -> void:
+	var outpost := root.get_node_or_null("DesertMillOutpost")
+	if outpost == null:
+		return
+	for child in outpost.get_children():
+		if "Bridge" in child.scene_file_path and not _has_static_body(child):
+			_add_exact_mesh_collision(child)
+
+
+func _has_static_body(node: Node) -> bool:
+	if node is StaticBody3D:
+		return true
+	for child in node.get_children():
+		if _has_static_body(child):
+			return true
+	return false
 
 
 func _generate_landmarks() -> void:

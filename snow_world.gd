@@ -212,9 +212,18 @@ func _scatter_all(parent: Node3D) -> void:
 		"cast_shadows": true, "vis_end": 120.0,
 	})
 
-	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "Pebbles", PEBBLE_ASSETS, pebble_count, {
-		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.05, "align": 0.55,
-		"max_y": 45.0, "cast_shadows": false, "vis_end": 45.0,
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "SnowSmallBushes", [
+		"Grass Wispy.glb", "Fern.glb", "Bush with Flowers.glb",
+	], 380, {
+		"min_ny": 0.70, "min_s": 0.28, "max_s": 0.50, "sink": 0.05, "align": 0.35,
+		"max_y": 30.0, "snow_tint": true,
+		"cluster_noise": grove_noise, "cluster_threshold": -0.20,
+		"cast_shadows": false, "vis_end": 70.0,
+	})
+
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "Pebbles", PEBBLE_ASSETS, maxi(pebble_count, 280), {
+		"min_ny": 0.62, "min_s": 0.55, "max_s": 1.15, "sink": 0.04, "align": 0.55,
+		"max_y": 45.0, "cast_shadows": false, "vis_end": 50.0,
 	})
 
 

@@ -96,8 +96,6 @@ func _generate_world() -> void:
 		_setup_standalone_environment(root)
 
 	_create_terrain_and_water(root)
-	if grass_count > 0:
-		_create_meadow_grass(root)
 	if scatter_nature_assets:
 		_scatter_all(root)
 
@@ -229,90 +227,6 @@ func _create_terrain_and_water(parent: Node3D) -> void:
 		parent.add_child(water)
 
 
-func _create_meadow_grass(parent: Node3D) -> void:
-	var mm_inst := MultiMeshInstance3D.new()
-	mm_inst.name = "MeadowGrass"
-	mm_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = _build_grass_tuft_mesh()
-	mm.instance_count = grass_count
-
-	var offset := _world_offset()
-	var half := world_size * 0.48
-	var placed := 0
-	var attempts := 0
-
-	while placed < grass_count and attempts < grass_count * 4:
-		attempts += 1
-		var lx := _rng.randf_range(-half, half)
-		var lz := _rng.randf_range(-half, half)
-		var wx := offset.x + lx
-		var wz := offset.y + lz
-
-		var data := _math.sample(wx, wz)
-		var y: float = data["y"]
-		if y < water_level + 0.55:
-			continue
-		if _math.is_near_landmark_or_path(wx, wz, 3.2):
-			continue
-
-		var normal := _math.get_normal(wx, wz)
-		if normal.y < 0.80:
-			continue
-
-		var basis := Basis.from_euler(Vector3(0.0, _rng.randf_range(0.0, TAU), 0.0))
-		basis = basis.scaled(Vector3(_rng.randf_range(0.8, 1.4), _rng.randf_range(0.7, 1.5), _rng.randf_range(0.8, 1.4)))
-		mm.set_instance_transform(placed, Transform3D(basis, Vector3(lx, y - 0.05, lz)))
-		placed += 1
-
-	mm.visible_instance_count = placed
-	mm_inst.multimesh = mm
-	mm_inst.material_override = _build_meadow_grass_material()
-	parent.add_child(mm_inst)
-
-
-func _build_grass_tuft_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w := 0.22
-	var h := 0.72
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(-w, 0.0, 0.0))
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(w, 0.0, 0.0))
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5, 0.0)); st.add_vertex(Vector3(0.0, h, 0.0))
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(0.0, 0.0, -w))
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(0.0, 0.0, w))
-	st.set_normal(Vector3.UP); st.set_uv(Vector2(0.5, 0.0)); st.add_vertex(Vector3(0.0, h, 0.0))
-	return st.commit()
-
-
-func _build_meadow_grass_material() -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
-	shader_type spatial;
-	render_mode cull_disabled;
-
-	uniform vec3 color_bottom : source_color = vec3(0.20, 0.36, 0.10);
-	uniform vec3 color_top : source_color = vec3(0.54, 0.68, 0.22);
-
-	void vertex() {
-		float tip = 1.0 - UV.y;
-		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		VERTEX.x += sin(TIME * 2.0 + wp.x * 0.3 + wp.z * 0.3) * 0.16 * tip;
-		VERTEX.z += cos(TIME * 1.4 + wp.z * 0.4) * 0.08 * tip;
-	}
-
-	void fragment() {
-		ALBEDO = mix(color_top, color_bottom, UV.y);
-		ROUGHNESS = 0.85;
-	}
-	"""
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	return mat
-
-
 func _scatter_all(parent: Node3D) -> void:
 	var props := Node3D.new()
 	props.name = "PlainsProps"
@@ -341,15 +255,23 @@ func _scatter_all(parent: Node3D) -> void:
 	var bush_total := _rng.randi_range(int(bush_count * 0.8), int(bush_count * 1.25))
 	var pebble_total := _rng.randi_range(int(pebble_count * 0.75), int(pebble_count * 1.3))
 
+	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsSmallBushes", [
+		"Bush with Flowers.glb", "Grass.glb", "Tall Grass.glb", "Clover.glb",
+	], mini(grass_count, 1600), {
+		"min_ny": 0.76, "min_s": 0.30, "max_s": 0.55, "sink": 0.05, "align": 0.35,
+		"cluster_noise": bush_cluster, "cluster_threshold": -0.18,
+		"cast_shadows": false, "vis_end": 75.0,
+	})
+
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsBushes", BUSH_ASSETS, bush_total, {
-		"min_ny": 0.76, "min_s": 0.80, "max_s": 1.45, "sink": 0.08, "align": 0.22,
+		"min_ny": 0.76, "min_s": 0.55, "max_s": 0.95, "sink": 0.06, "align": 0.22,
 		"cluster_noise": bush_cluster, "cluster_threshold": -0.08,
 		"randomize_weights": true, "cast_shadows": false, "vis_end": 85.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsPebbles", PEBBLE_ASSETS, pebble_total, {
-		"min_ny": 0.62, "min_s": 0.70, "max_s": 1.55, "sink": 0.04, "align": 0.55,
-		"randomize_weights": true, "cast_shadows": false, "vis_end": 45.0,
+		"min_ny": 0.62, "min_s": 0.55, "max_s": 1.15, "sink": 0.04, "align": 0.55,
+		"randomize_weights": true, "cast_shadows": false, "vis_end": 50.0,
 	})
 
 	var flower_cluster := FastNoiseLite.new()
@@ -358,7 +280,7 @@ func _scatter_all(parent: Node3D) -> void:
 	flower_cluster.fractal_octaves = 2
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsFlowers", FLOWER_ASSETS, flower_count, {
-		"min_ny": 0.76, "min_s": 0.4, "max_s": 0.7, "sink": 0.03, "align": 0.40,
+		"min_ny": 0.76, "min_s": 0.22, "max_s": 0.42, "sink": 0.03, "align": 0.40,
 		"cluster_noise": flower_cluster, "cluster_threshold": -0.05,
 		"cast_shadows": false, "vis_end": 60.0,
 	})
