@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 class_name WorldChunkStreamer
 
@@ -40,13 +41,16 @@ func _ready() -> void:
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			var c := Vector2i(pc.x + dx, pc.y + dz)
-			var payload := _build_chunk_data(c, 0, true)
+			var payload := _build_chunk_data(c, 0, not Engine.is_editor_hint())
 			_apply_chunk_payload(payload)
 
-	_update_streaming(pc)
+	if not Engine.is_editor_hint():
+		_update_streaming(pc)
 
 
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	# Apply at most N completed chunks per frame to avoid main-thread hitches
 	var applied := 0
 	while applied < max_chunks_applied_per_frame:
