@@ -63,11 +63,13 @@ func _build_editor_preview() -> void:
 	_active_chunks.clear()
 	_last_player_chunk = Vector2i.ZERO
 
+	var pc := _world_to_chunk(_get_player_pos())
 	var r := editor_preview_radius_chunks
 	for dz in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var c := Vector2i(dx, dz)
-			var payload := _build_chunk_data(c, 2, false)
+			var near_spawn := maxi(absi(dx - pc.x), absi(dz - pc.y)) <= 2
+			var payload := _build_chunk_data(c, 0 if near_spawn else 2, false)
 			_apply_chunk_payload(payload)
 
 
@@ -293,10 +295,10 @@ func _build_prop_batches(
 		for layer in bs.prop_layers:
 			if layer == null or layer.count <= 0 or layer.assets.is_empty():
 				continue
-			# LOD filtering: far chunks only keep trees; mid chunks keep trees + rocks
+			# LOD filtering: far chunks only keep trees; mid chunks keep trees, rocks & bushes
 			if lod == 2 and layer.collision_type != "tree":
 				continue
-			if lod == 1 and layer.collision_type == "none":
+			if lod == 1 and layer.collision_type == "none" and not ("Bush" in layer.layer_name):
 				continue
 
 			var scaled_count := int(roundf(float(layer.count) * area_scale * clampf(b_weight * 1.15, 0.0, 1.0)))

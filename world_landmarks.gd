@@ -139,14 +139,14 @@ func _build_plains_settlement_outskirts(parent: Node3D, hamlet_center: Vector2) 
 	var clutter_pool := ["barrel.tscn", "crate.tscn", "bench.tscn", "fence.tscn", "hay.tscn", "cart.tscn"]
 
 	var placed_pts: Array[Vector2] = [hamlet_center, WorldBiomeMath.SPAWN_POS]
-	var target_buildings := 58
+	var target_buildings := 85
 	var placed := 0
 	var tries := 0
 	var min_spacing_sq := 17.5 * 17.5
 
-	while placed < target_buildings and tries < 900:
+	while placed < target_buildings and tries < 1400:
 		tries += 1
-		var p := Vector2(_rng.randf_range(95.0, 480.0), _rng.randf_range(105.0, 480.0))
+		var p := Vector2(_rng.randf_range(65.0, 620.0), _rng.randf_range(65.0, 620.0))
 		if p.distance_to(hamlet_center) < 48.0 or p.distance_to(WorldBiomeMath.SPAWN_POS) < 24.0:
 			continue
 		if _math.is_near_landmark_or_path(p.x, p.y, 6.5):

@@ -8,7 +8,7 @@
 script = ExtResource("3_layer")
 layer_name = "Trees"
 assets = Array[String](["Tree.glb", "Tree-aVOxaHRPWe.glb", "Pine.glb", "Dead Tree.glb"])
-count = 340
+count = 520
 min_normal_y = 0.78
 min_scale = 0.85
 max_scale = 1.45
@@ -43,7 +43,7 @@ visibility_end = 120.0
 script = ExtResource("3_layer")
 layer_name = "Bushes"
 assets = Array[String](["Fern.glb", "Plant.glb", "Plant Big.glb"])
-count = 360
+count = 600
 min_normal_y = 0.74
 min_scale = 0.85
 max_scale = 1.45
