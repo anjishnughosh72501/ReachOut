@@ -42,6 +42,15 @@ var _cur_sand := 0.0
 
 
 func _ready() -> void:
+	if forest_settings == null:
+		forest_settings = load("res://biomes/forest_biome.tres") as BiomeSettings
+	if snow_settings == null:
+		snow_settings = load("res://biomes/snow_biome.tres") as BiomeSettings
+	if desert_settings == null:
+		desert_settings = load("res://biomes/desert_biome.tres") as BiomeSettings
+	if plains_settings == null:
+		plains_settings = load("res://biomes/plains_biome.tres") as BiomeSettings
+
 	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
 	_setup_atmosphere()
 	_apply_atmosphere_at(Vector3.ZERO, 1.0)
@@ -103,6 +112,7 @@ func _setup_atmosphere() -> void:
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_sky_contribution = 0.45
 	_env.fog_enabled = true
+	_env.fog_sky_affect = 0.35
 	_env.volumetric_fog_enabled = false
 
 	_world_env = WorldEnvironment.new()
@@ -257,14 +267,16 @@ func _build_cloud_sky_material() -> ShaderMaterial:
 		float y = EYEDIR.y;
 		vec3 col;
 		if (y >= 0.0) {
-			col = mix(sky_horizon_color, sky_top_color, pow(clamp(y, 0.0, 1.0), 0.55));
+			float t_sky = pow(max(clamp(y, 0.0, 1.0), 0.0001), 0.55);
+			col = mix(sky_horizon_color, sky_top_color, t_sky);
 			vec2 uv = EYEDIR.xz / (y + 0.18) * 0.45 + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
 			float n = fbm_clouds(uv);
 			float thresh = mix(0.86, 0.34, cloud_density);
 			float cloud = smoothstep(thresh, thresh + 0.24, n) * smoothstep(0.02, 0.20, y);
 			col = mix(col, cloud_color, cloud * 0.85);
 		} else {
-			col = mix(sky_horizon_color, sky_ground_color, pow(clamp(-y, 0.0, 1.0), 0.6));
+			float t_gnd = pow(max(clamp(-y, 0.0, 1.0), 0.0001), 0.6);
+			col = mix(sky_horizon_color, sky_ground_color, t_gnd);
 		}
 		COLOR = col;
 	}
