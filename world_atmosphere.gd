@@ -14,7 +14,7 @@ extends Node3D
 
 @export_group("Atmosphere & Blending")
 @export_range(0.5, 10.0) var blend_speed: float = 2.5
-@export var cloud_speed: float = 0.003
+@export var cloud_speed: float = 0.012
 @export var enable_weather_particles: bool = true
 @export var player_path: NodePath = NodePath("ProtoController")
 
@@ -26,10 +26,11 @@ var _sky_mat: ShaderMaterial
 var _snow_particles: CPUParticles3D
 var _sand_particles: CPUParticles3D
 
-var _cur_wf := 1.0
-var _cur_ws := 0.0
-var _cur_wd := 0.0
-var _cur_wp := 0.0
+var _cur_sky_top := Color(0.32, 0.56, 0.68)
+var _cur_sky_horizon := Color(0.68, 0.82, 0.74)
+var _cur_sky_ground := Color(0.14, 0.24, 0.13)
+var _cur_cloud_color := Color(0.92, 0.96, 0.93)
+var _cur_cloud_density := 0.45
 var _cur_fog_color := Color(0.62, 0.77, 0.66)
 var _cur_fog_density := 0.0042
 var _cur_sun_color := Color(0.93, 1.0, 0.88)
@@ -121,15 +122,7 @@ func _setup_atmosphere() -> void:
 		_world_env.name = "SharedWorldEnvironment"
 		add_child(_world_env)
 
-	_sky_mat = _build_panorama_sky_material()
-	if forest_settings != null and forest_settings.sky_panorama != null:
-		_sky_mat.set_shader_parameter("sky_forest", forest_settings.sky_panorama)
-	if snow_settings != null and snow_settings.sky_panorama != null:
-		_sky_mat.set_shader_parameter("sky_snow", snow_settings.sky_panorama)
-	if desert_settings != null and desert_settings.sky_panorama != null:
-		_sky_mat.set_shader_parameter("sky_desert", desert_settings.sky_panorama)
-	if plains_settings != null and plains_settings.sky_panorama != null:
-		_sky_mat.set_shader_parameter("sky_plains", plains_settings.sky_panorama)
+	_sky_mat = _build_cloud_sky_material()
 
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
@@ -164,10 +157,11 @@ func _apply_atmosphere_at(pos: Vector3, t: float) -> void:
 	var wd: float = data["w_desert"]
 	var wp: float = data["w_plains"]
 
-	_cur_wf = lerpf(_cur_wf, wf, t)
-	_cur_ws = lerpf(_cur_ws, ws, t)
-	_cur_wd = lerpf(_cur_wd, wd, t)
-	_cur_wp = lerpf(_cur_wp, wp, t)
+	var tgt_sky_top := forest_settings.sky_top_color * wf + snow_settings.sky_top_color * ws + desert_settings.sky_top_color * wd + plains_settings.sky_top_color * wp
+	var tgt_sky_hor := forest_settings.sky_horizon_color * wf + snow_settings.sky_horizon_color * ws + desert_settings.sky_horizon_color * wd + plains_settings.sky_horizon_color * wp
+	var tgt_sky_gnd := forest_settings.sky_ground_color * wf + snow_settings.sky_ground_color * ws + desert_settings.sky_ground_color * wd + plains_settings.sky_ground_color * wp
+	var tgt_cloud_col := forest_settings.cloud_color * wf + snow_settings.cloud_color * ws + desert_settings.cloud_color * wd + plains_settings.cloud_color * wp
+	var tgt_cloud_den := forest_settings.cloud_density * wf + snow_settings.cloud_density * ws + desert_settings.cloud_density * wd + plains_settings.cloud_density * wp
 
 	var tgt_fog_col := forest_settings.fog_color * wf + snow_settings.fog_color * ws + desert_settings.fog_color * wd + plains_settings.fog_color * wp
 	var tgt_fog_den := forest_settings.fog_density * wf + snow_settings.fog_density * ws + desert_settings.fog_density * wd + plains_settings.fog_density * wp
@@ -180,6 +174,12 @@ func _apply_atmosphere_at(pos: Vector3, t: float) -> void:
 	var tgt_snow := snow_settings.snow_intensity * ws
 	var tgt_sand := desert_settings.sand_intensity * wd
 
+	_cur_sky_top = _cur_sky_top.lerp(tgt_sky_top, t)
+	_cur_sky_horizon = _cur_sky_horizon.lerp(tgt_sky_hor, t)
+	_cur_sky_ground = _cur_sky_ground.lerp(tgt_sky_gnd, t)
+	_cur_cloud_color = _cur_cloud_color.lerp(tgt_cloud_col, t)
+	_cur_cloud_density = lerpf(_cur_cloud_density, tgt_cloud_den, t)
+
 	_cur_fog_color = _cur_fog_color.lerp(tgt_fog_col, t)
 	_cur_fog_density = lerpf(_cur_fog_density, tgt_fog_den, t)
 	_cur_sun_color = _cur_sun_color.lerp(tgt_sun_col, t)
@@ -190,10 +190,11 @@ func _apply_atmosphere_at(pos: Vector3, t: float) -> void:
 	_cur_sand = lerpf(_cur_sand, tgt_sand, t)
 
 	if _sky_mat != null:
-		_sky_mat.set_shader_parameter("w_forest", _cur_wf)
-		_sky_mat.set_shader_parameter("w_snow", _cur_ws)
-		_sky_mat.set_shader_parameter("w_desert", _cur_wd)
-		_sky_mat.set_shader_parameter("w_plains", _cur_wp)
+		_sky_mat.set_shader_parameter("sky_top_color", _cur_sky_top)
+		_sky_mat.set_shader_parameter("sky_horizon_color", _cur_sky_horizon)
+		_sky_mat.set_shader_parameter("sky_ground_color", _cur_sky_ground)
+		_sky_mat.set_shader_parameter("cloud_color", _cur_cloud_color)
+		_sky_mat.set_shader_parameter("cloud_density", _cur_cloud_density)
 		_sky_mat.set_shader_parameter("cloud_speed", cloud_speed)
 
 	if _env != null:
@@ -248,34 +249,58 @@ func _create_weather_particles(p_name: String, col: Color, vel: Vector3, size: f
 	return p
 
 
-func _build_panorama_sky_material() -> ShaderMaterial:
+func _build_cloud_sky_material() -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """
 	shader_type sky;
 
-	uniform sampler2D sky_forest : source_color, filter_linear, repeat_enable;
-	uniform sampler2D sky_snow : source_color, filter_linear, repeat_enable;
-	uniform sampler2D sky_desert : source_color, filter_linear, repeat_enable;
-	uniform sampler2D sky_plains : source_color, filter_linear, repeat_enable;
+	uniform vec3 sky_top_color : source_color = vec3(0.28, 0.50, 0.76);
+	uniform vec3 sky_horizon_color : source_color = vec3(0.68, 0.79, 0.76);
+	uniform vec3 sky_ground_color : source_color = vec3(0.18, 0.24, 0.16);
+	uniform vec3 cloud_color : source_color = vec3(0.96, 0.98, 1.0);
+	uniform float cloud_density : hint_range(0.0, 1.0) = 0.45;
+	uniform float cloud_speed = 0.012;
 
-	uniform float w_forest = 1.0;
-	uniform float w_snow = 0.0;
-	uniform float w_desert = 0.0;
-	uniform float w_plains = 0.0;
-	uniform float cloud_speed = 0.003;
+	float hash21(vec2 p) {
+		p = fract(p * vec2(123.34, 456.21));
+		p += dot(p, p + 45.32);
+		return fract(p.x * p.y);
+	}
+
+	float vnoise(vec2 p) {
+		vec2 i = floor(p);
+		vec2 f = fract(p);
+		f = f * f * (3.0 - 2.0 * f);
+		float a = hash21(i);
+		float b = hash21(i + vec2(1.0, 0.0));
+		float c = hash21(i + vec2(0.0, 1.0));
+		float d = hash21(i + vec2(1.0, 1.0));
+		return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+	}
+
+	float fbm_clouds(vec2 p) {
+		float v = 0.0;
+		v += 0.62 * vnoise(p);
+		v += 0.38 * vnoise(p * 2.15 + vec2(7.3, 2.9));
+		return v;
+	}
 
 	void sky() {
-		vec3 dir = normalize(EYEDIR);
-		float u = atan(dir.x, -dir.z) / 6.28318530718 + 0.5 + TIME * cloud_speed;
-		float v = acos(clamp(dir.y, -1.0, 1.0)) / 3.14159265359;
-		vec2 uv = vec2(fract(u), clamp(v, 0.001, 0.999));
-
-		vec3 c_f = texture(sky_forest, uv).rgb;
-		vec3 c_s = texture(sky_snow, uv).rgb;
-		vec3 c_d = texture(sky_desert, uv).rgb;
-		vec3 c_p = texture(sky_plains, uv).rgb;
-
-		COLOR = c_f * w_forest + c_s * w_snow + c_d * w_desert + c_p * w_plains;
+		float y = EYEDIR.y;
+		vec3 col;
+		if (y >= 0.0) {
+			float t_sky = pow(max(clamp(y, 0.0, 1.0), 0.0001), 0.55);
+			col = mix(sky_horizon_color, sky_top_color, t_sky);
+			vec2 uv = EYEDIR.xz / (y + 0.18) * 0.45 + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
+			float n = fbm_clouds(uv);
+			float thresh = mix(0.86, 0.34, cloud_density);
+			float cloud = smoothstep(thresh, thresh + 0.24, n) * smoothstep(0.02, 0.20, y);
+			col = mix(col, cloud_color, cloud * 0.85);
+		} else {
+			float t_gnd = pow(max(clamp(-y, 0.0, 1.0), 0.0001), 0.6);
+			col = mix(sky_horizon_color, sky_ground_color, t_gnd);
+		}
+		COLOR = col;
 	}
 	"""
 	var mat := ShaderMaterial.new()

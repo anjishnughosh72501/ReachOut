@@ -8,8 +8,8 @@ extends Node3D
 
 const VILLAGE_DIR := "res://assets/Medieval Village Pack-glb/"
 const NATURE_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
-const BLDG_SCALE := 3.2
-const PROP_SCALE := 2.4
+const BLDG_SCALE := 3.8
+const PROP_SCALE := 2.75
 
 var _math: WorldBiomeMath
 var _rng := RandomNumberGenerator.new()
