@@ -96,7 +96,7 @@ func _init(p_seed: int = 42, p_world_size: float = 1500.0, p_water_level: float 
 	for pad in LANDMARK_PADS:
 		var p: Vector2 = pad["pos"]
 		var raw_y: float = _sample_raw(p.x, p.y)["raw_y"] - origin_offset
-		_pad_heights.append(maxf(raw_y, water_level + 1.4))
+		_pad_heights.append(maxf(raw_y + 0.6, water_level + 1.6))
 
 
 func _sample_raw(wx: float, wz: float) -> Dictionary:
@@ -121,29 +121,30 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 
 	var detail := _detail_noise.get_noise_2d(wx, wz)
 
-	# 1. Forest Valley: rolling hills
-	var h_forest := _forest_noise.get_noise_2d(wx, wz) * 11.0 + detail * 1.4
+	# 1. Forest Valley: rolling hills + gentle natural depressions
+	var depression := smoothstep(0.28, 0.65, _forest_noise.get_noise_2d(wx * 0.65 + 900.0, wz * 0.65 - 400.0)) * 3.8
+	var h_forest := _forest_noise.get_noise_2d(wx, wz) * 11.0 - depression + detail * 1.4
 
-	# 2. Snow High Pass: elevated alpine ridges (exposed, great views)
+	# 2. Snow High Pass (Highland Frontier): elevated scenic plateau + natural ridges
 	var snow_ridge := 1.0 - absf(_snow_ridge_noise.get_noise_2d(wx, wz))
-	var h_snow := 8.0 + pow(snow_ridge, 1.3) * 14.0 + detail * 1.4
+	var h_snow := 8.5 + pow(snow_ridge, 1.25) * 13.0 + detail * 1.3
 
-	# 3. Desert: sweeping dunes
+	# 3. Desert / Canyon: sweeping dunes with walkable troughs
 	var dune_sample := _dune_noise.get_noise_2d(wx * 0.55 + wz * 0.25, wz * 1.45)
 	var dune_crest := 1.0 - absf(dune_sample)
-	var h_desert := 1.0 + pow(dune_crest, 1.35) * 9.0 + detail * 0.5
+	var h_desert := 1.0 + pow(dune_crest, 1.35) * 8.5 + detail * 0.5
 
-	# 4. Plains: gentle open meadows
-	var h_plains := -0.5 + _plains_noise.get_noise_2d(wx, wz) * 3.5 + detail * 0.45
+	# 4. Plains / Old Village & Riverlands: rolling grassy hills
+	var h_plains := -0.4 + _plains_noise.get_noise_2d(wx, wz) * 4.2 + detail * 0.5
 
 	var h := h_forest * w_forest + h_snow * w_snow + h_desert * w_desert + h_plains * w_plains
 
 	# --- Sand Dune Mountains between Plains (z>0) and Desert (z<0) ---
 	# Guides player to rotate: Plains -> Forest -> Snow -> Desert -> Goal City
-	var dune_wall := (1.0 - smoothstep(0.0, 75.0, absf(dz))) * smoothstep(20.0, 140.0, dx)
+	var dune_wall := (1.0 - smoothstep(0.0, 82.0, absf(dz))) * smoothstep(20.0, 140.0, dx)
 	if dune_wall > 0.001:
 		var wall_ridge := 1.0 - absf(_dune_noise.get_noise_2d(wx * 0.9, wz * 1.8))
-		h += smoothstep(0.0, 1.0, dune_wall) * (18.0 + pow(wall_ridge, 1.2) * 16.0)
+		h += smoothstep(0.0, 1.0, dune_wall) * (16.0 + pow(wall_ridge, 1.2) * 14.0)
 
 	# --- Outward-Facing Outer World Perimeter Mountains (+-750m) ---
 	var half_world := world_size * 0.5
@@ -214,6 +215,14 @@ func sample(wx: float, wz: float) -> Dictionary:
 	data["bare_earth"] = bare_earth
 	data["patch"] = _detail_noise.get_noise_2d(wx * 1.7, wz * 1.7)
 	data["y"] = y
+
+	# Classify terrain into functional tiers: walkable / elevated / restricted
+	var tier := "walkable"
+	if data["mountain_mask"] > 0.45 or data.get("dune_wall", 0.0) > 0.65:
+		tier = "restricted"
+	elif y > 6.5:
+		tier = "elevated"
+	data["terrain_tier"] = tier
 	return data
 
 

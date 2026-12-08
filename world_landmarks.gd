@@ -256,12 +256,15 @@ func _build_distant_mountain_ring(parent: Node3D) -> void:
 		var c_peak := Color(0.90, 0.94, 0.99)
 
 		for tri in [[v_in0, v_mid, v_peak], [v_mid, v_in1, v_peak]]:
-			var n := (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+			var v0: Vector3 = tri[0]
+			var v1: Vector3 = tri[1]
+			var v2: Vector3 = tri[2]
+			var n: Vector3 = (v1 - v0).cross(v2 - v0).normalized()
 			if n.y < 0.0:
 				n = -n
-			st.set_normal(n); st.set_color(c_base); st.add_vertex(tri[0])
-			st.set_normal(n); st.set_color(c_base); st.add_vertex(tri[1])
-			st.set_normal(n); st.set_color(c_peak); st.add_vertex(tri[2])
+			st.set_normal(n); st.set_color(c_base); st.add_vertex(v0)
+			st.set_normal(n); st.set_color(c_base); st.add_vertex(v1)
+			st.set_normal(n); st.set_color(c_peak); st.add_vertex(v2)
 
 	var ring := MeshInstance3D.new()
 	ring.name = "DistantMountainRing"
