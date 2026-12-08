@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cnorvnr5sdlkm"]
+
+[ext_resource type="Script" uid="uid://mv2i5n1m5ju5" path="res://forest_world.gd" id="1_6fujf"]
+
+[node name="ForestWorld" type="Node3D" unique_id=992208628]
+script = ExtResource("1_6fujf")
