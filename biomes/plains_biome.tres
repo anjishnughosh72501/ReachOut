@@ -1,22 +1,20 @@
-[gd_resource type="Resource" script_class="BiomeSettings" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BiomeSettings" format=3 uid="uid://djo842nd31yyp"]
 
-[ext_resource type="Script" path="res://biome_settings.gd" id="1_biome"]
-[ext_resource type="Texture2D" path="res://assets/Soft Skies/skies/sky_day_clear_2048x1024.png" id="2_sky"]
+[ext_resource type="Script" uid="uid://dhyaqd8e1c1sm" path="res://biome_settings.gd" id="1_biome"]
+[ext_resource type="Texture2D" uid="uid://c4y8a2upnx4bs" path="res://assets/Soft Skies/skies/sky_day_clear_2048x1024.png" id="2_sky"]
 
 [resource]
 script = ExtResource("1_biome")
 biome_name = "Plains"
 sky_panorama = ExtResource("2_sky")
-sky_top_color = Color(0.20, 0.50, 0.88, 1)
+sky_top_color = Color(0.2, 0.5, 0.88, 1)
 sky_horizon_color = Color(0.66, 0.83, 0.96, 1)
 sky_ground_color = Color(0.24, 0.36, 0.16, 1)
-cloud_color = Color(0.99, 0.99, 1.0, 1)
+cloud_color = Color(0.99, 0.99, 1, 1)
 cloud_density = 0.32
 fog_color = Color(0.68, 0.82, 0.93, 1)
 fog_density = 0.0014
-sun_color = Color(1.0, 0.97, 0.89, 1)
+sun_color = Color(1, 0.97, 0.89, 1)
 sun_energy = 1.35
 ambient_color = Color(0.56, 0.68, 0.76, 1)
 ambient_energy = 0.48
-snow_intensity = 0.0
-sand_intensity = 0.0
