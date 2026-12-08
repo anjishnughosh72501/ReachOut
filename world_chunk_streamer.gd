@@ -347,6 +347,10 @@ func _build_prop_batches(
 				var data := math.sample(wx, wz)
 				if rng.randf() > data.get(b_key, 0.0):
 					continue
+				# Keep Snow and Forest mountains free of blocking rocks so sides & middle are traversable
+				if layer.collision_type == "rock" and (b_key == "w_snow" or b_key == "w_forest"):
+					if data.get("interior_mountain", 0.0) > 0.08 or data.get("mountain_mask", 0.0) > 0.12:
+						continue
 				var y: float = data["y"]
 				if y < water_level + layer.above_water_offset or y > layer.max_elevation:
 					continue

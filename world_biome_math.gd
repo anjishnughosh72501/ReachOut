@@ -30,6 +30,14 @@ const SECONDARY_PATHS: Array = [
 	[Vector2(0.0, 245.0), Vector2(15.0, 45.0)],
 	[Vector2(15.0, 45.0), LANDMARK_PLAINS],
 	[LANDMARK_SNOW_PASS, Vector2(-420.0, -120.0)],
+	# Plains township cross-streets connecting houses and town districts
+	[Vector2(130.0, 250.0), Vector2(420.0, 250.0)],
+	[Vector2(250.0, 125.0), Vector2(250.0, 420.0)],
+	[Vector2(145.0, 165.0), Vector2(390.0, 385.0)],
+	[Vector2(155.0, 375.0), Vector2(395.0, 155.0)],
+	# Desert oasis settlement path
+	[LANDMARK_DESERT_CANYON, Vector2(210.0, -180.0)],
+	[Vector2(210.0, -180.0), LANDMARK_GOAL_CITY],
 ]
 
 const SECRET_PATHS: Array = [
@@ -141,28 +149,31 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 	var snow_ridge := 1.0 - absf(_snow_ridge_noise.get_noise_2d(wx, wz))
 	var h_snow := 8.5 + pow(snow_ridge, 1.25) * 13.0 + detail * 1.3
 
-	# 3. Desert / Canyon: sweeping dunes with walkable troughs
+	# 3. Desert / Canyon: dramatic elevation differences (tall dunes + basins + plateaus)
 	var dune_sample := _dune_noise.get_noise_2d(wx * 0.55 + wz * 0.25, wz * 1.45)
 	var dune_crest := 1.0 - absf(dune_sample)
-	var h_desert := 1.0 + pow(dune_crest, 1.35) * 8.5 + detail * 0.5
+	var desert_macro := _forest_noise.get_noise_2d(wx * 0.7 + 512.0, wz * 0.7 - 310.0) * 10.0
+	var h_desert := 1.5 + pow(dune_crest, 1.35) * 14.5 + desert_macro + detail * 0.6
 
 	# 4. Plains / Old Village & Riverlands: sweeping rolling grassy hills
 	var h_plains := -0.4 + _plains_noise.get_noise_2d(wx, wz) * 8.5 + detail * 0.65
 
 	var h := h_forest * w_forest + h_snow * w_snow + h_desert * w_desert + h_plains * w_plains
 
-	# --- Interior Mountains with Traversable Inner Valleys & Cave Entrances ---
+	# --- Interior Mountains in Forest & Snow (traversable through sides & middle) ---
 	var wp_raw := Vector2(wx, wz)
 	var interior_m := 0.0
 	for m_peak in [Vector2(-360.0, 360.0), Vector2(-150.0, 390.0), Vector2(-360.0, -360.0), Vector2(-150.0, -390.0)]:
-		var dm := wp_raw.distance_to(m_peak)
-		# Ring mountain (r=22..78) with a walkable inner valley (r<22)
-		var outer_rise := 1.0 - smoothstep(26.0, 78.0, dm)
-		var inner_bowl := smoothstep(14.0, 32.0, dm)
-		interior_m = maxf(interior_m, outer_rise * inner_bowl)
+		var rel := wp_raw - m_peak
+		var dm := rel.length()
+		# Gentle walkable ring + open middle valley + traversable east/west/south/north side saddles
+		var outer_rise := 1.0 - smoothstep(22.0, 92.0, dm)
+		var inner_bowl := smoothstep(14.0, 30.0, dm)
+		var side_pass := 1.0 - 0.55 * maxf(1.0 - smoothstep(0.0, 22.0, absf(rel.x)), 1.0 - smoothstep(0.0, 22.0, absf(rel.y)))
+		interior_m = maxf(interior_m, outer_rise * inner_bowl * side_pass)
 	if interior_m > 0.001:
 		var m_ridge := 1.0 - absf(_mountain_noise.get_noise_2d(wx * 1.1, wz * 1.1))
-		h += smoothstep(0.0, 1.0, interior_m) * (15.0 + pow(m_ridge, 1.2) * 16.0)
+		h += smoothstep(0.0, 1.0, interior_m) * (10.5 + pow(m_ridge, 1.2) * 9.5)
 
 	# Carve walkable cave-tunnel passes into each mountain's inner valley
 	for cave_pos in [Vector2(-360.0, 322.0), Vector2(-150.0, 352.0), Vector2(-360.0, -322.0), Vector2(-150.0, -352.0)]:
@@ -209,6 +220,7 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 		"w_desert": w_desert,
 		"w_plains": w_plains,
 		"mountain_mask": maxf(mountain_mask, interior_m * 0.85),
+		"interior_mountain": interior_m,
 		"dune_wall": dune_wall,
 		"river_mask": river_mask,
 	}

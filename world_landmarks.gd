@@ -253,10 +253,21 @@ func _build_desert_canyon(parent: Node3D) -> void:
 	_set_editor_owner(grp)
 
 	_place_prefab(grp, PREFAB_DIR + "mill.tscn", c + Vector2(0.0, -6.0), -0.5)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house.tscn", c + Vector2(-14.0, -8.0), 0.7)
+	_place_prefab(grp, PREFAB_DIR + "market_stand.tscn", c + Vector2(11.0, -4.0), -1.1)
 	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", c + Vector2(-6.8, 6.8), 0.0)
 	_place_prefab(grp, PREFAB_DIR + "cart.tscn", c + Vector2(8.0, 6.0), 1.2)
 	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", c + Vector2(-10.5, -5.0), 0.7)
 	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + Vector2(5.2, 4.0), 0.3)
+
+	# Desert Oasis Settlement (210, -180)
+	var oasis := Vector2(210.0, -180.0)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house_var1.tscn", oasis + Vector2(-12.0, -10.0), 0.6)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_stable.tscn", oasis + Vector2(14.0, -6.0), -0.8)
+	_place_prefab(grp, PREFAB_DIR + "blacksmith.tscn", oasis + Vector2(8.0, 13.0), -2.2)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", oasis, 0.2)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", oasis + Vector2(-6.0, 6.0), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", oasis + Vector2(-9.0, -5.0), 0.4)
 
 
 func _build_goal_city(parent: Node3D) -> void:
@@ -344,26 +355,11 @@ func _build_caves(parent: Node3D) -> void:
 	_build_single_cave(grp, Vector2(-150.0, -352.0), Vector2(-150.0, -390.0), false)
 
 
-func _build_single_cave(parent: Node3D, center: Vector2, inner_valley: Vector2, open_south: bool) -> void:
-	var dir_z := -1.0 if open_south else 1.0
-	var floor_y := _math.get_height(center.x, center.y)
-	# Frame cave tunnel sides and overhead arch with large Rock Medium boulders
-	var rock_spots := [
-		{"off": Vector2(-5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 0.4},
-		{"off": Vector2(5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 2.1},
-		{"off": Vector2(-4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 1.2},
-		{"off": Vector2(4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 0.8},
-		# Overhead rock roof arch (open at the far end so player walks into the inner valley)
-		{"off": Vector2(0.0, dir_z * 1.5), "h": 5.2, "sc": 6.8, "rot": 0.5},
-		{"off": Vector2(0.0, dir_z * 5.0), "h": 5.5, "sc": 6.4, "rot": 2.4},
-	]
-	for rs in rock_spots:
-		var p: Vector2 = center + rs["off"]
-		_place_prop(parent, NATURE_DIR + "Rock Medium.glb", p, rs["rot"], rs["sc"], true, floor_y + rs["h"] - _math.get_height(p.x, p.y))
-
-	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", center + Vector2(0.0, dir_z * 2.5), 0.0)
-	_place_prefab(parent, PREFAB_DIR + "crate.tscn", center + Vector2(-2.5, dir_z * 3.5), 0.5)
-	_place_prefab(parent, PREFAB_DIR + "barrel.tscn", center + Vector2(2.6, dir_z * 3.2), 1.1)
+func _build_single_cave(parent: Node3D, center: Vector2, inner_valley: Vector2, _open_south: bool) -> void:
+	# Keep Forest & Snow mountain caves/valleys rock-free and open for easy side & middle traversal
+	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", center, 0.0)
+	_place_prefab(parent, PREFAB_DIR + "crate.tscn", center + Vector2(-2.5, 2.0), 0.5)
+	_place_prefab(parent, PREFAB_DIR + "barrel.tscn", center + Vector2(2.6, 1.8), 1.1)
 
 	# Inner mountain valley campsite reward inside the crater
 	_place_prefab(parent, PREFAB_DIR + "well.tscn", inner_valley, 0.3)
@@ -577,7 +573,8 @@ func _build_connecting_paths(parent: Node3D) -> void:
 	var stone_xforms: Array[Transform3D] = []
 	var pebble_xforms: Array[Transform3D] = []
 
-	for link in WorldBiomeMath.PATH_LINKS:
+	var all_links := WorldBiomeMath.PATH_LINKS + WorldBiomeMath.SECONDARY_PATHS
+	for link in all_links:
 		var a: Vector2 = link[0]
 		var b: Vector2 = link[1]
 		var ab := b - a
