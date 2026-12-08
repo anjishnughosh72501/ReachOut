@@ -53,6 +53,7 @@ func _generate_landmarks() -> void:
 
 	_build_plains_start_hamlet(root)
 	_build_forest_valley(root)
+	_build_riverlands(root)
 	_build_snow_pass(root)
 	_build_desert_canyon(root)
 	_build_goal_city(root)
@@ -97,6 +98,48 @@ func _build_plains_start_hamlet(parent: Node3D) -> void:
 	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + smith_off + Vector2(-6.0, -4.5), 0.7)
 	_place_prefab(grp, PREFAB_DIR + "hay.tscn", c + stand_off + Vector2(-5.5, -3.5), 0.2)
 
+	# Small decorative village garden by the Inn & House
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + Vector2(-2.0, -14.0), 0.0)
+	_place_prop(grp, NATURE_DIR + "Flower Group.glb", c + Vector2(-2.0, -12.0), 0.3, 0.55, false)
+	_place_prop(grp, NATURE_DIR + "Flower Group.glb", c + Vector2(0.5, -12.2), 1.4, 0.50, false)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(2.5, -11.5), -0.4)
+
+
+func _build_riverlands(parent: Node3D) -> void:
+	var grp := Node3D.new()
+	grp.name = "RiverlandsCrossings"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	# South wooden bridge crossing between Old Village (Plains) & Whispering Woods
+	_place_bridge(grp, Vector2(0.0, 245.0), 0.02)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", Vector2(20.0, 232.0), -0.8)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", Vector2(-18.0, 230.0), 0.5)
+
+	# North wooden bridge crossing between Desert Canyon & Goal City
+	_place_bridge(grp, Vector2(110.0, -310.0), -0.22)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", Vector2(88.0, -296.0), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", Vector2(130.0, -298.0), 1.2)
+
+
+func _place_bridge(parent: Node3D, pos_2d: Vector2, rot_y: float) -> void:
+	var path := PREFAB_DIR + "wooden_bridge.tscn"
+	if not ResourceLoader.exists(path):
+		return
+	var res := load(path)
+	if not (res is PackedScene):
+		return
+	var inst := (res as PackedScene).instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var bridge := inst as Node3D
+	# Seat bridge deck just above water_level so approaches meet the riverbanks cleanly
+	bridge.position = Vector3(pos_2d.x, water_level + 0.55, pos_2d.y)
+	bridge.rotation = Vector3(0.0, rot_y, 0.0)
+	parent.add_child(bridge)
+	_set_editor_owner(bridge)
+
 
 func _build_forest_valley(parent: Node3D) -> void:
 	var c := WorldBiomeMath.LANDMARK_FOREST_VALLEY
@@ -124,6 +167,8 @@ func _build_snow_pass(parent: Node3D) -> void:
 	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + Vector2(-5.8, 4.5), 0.5)
 	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", c + Vector2(-6.8, 3.2), 0.1)
 	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + Vector2(8.2, -3.8), 0.8)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(9.5, 2.0), -1.1)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", c + Vector2(-9.0, -6.0), 0.6)
 
 
 func _build_desert_canyon(parent: Node3D) -> void:

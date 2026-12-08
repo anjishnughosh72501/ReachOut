@@ -285,17 +285,24 @@ func get_biome_and_ground_hooks(wx: float, wz: float) -> Dictionary:
 		ground = "sand"
 
 	var route := "start_plains"
+	var region_name := "Old Village"
 	var p := Vector2(wx, wz)
 	if p.distance_to(LANDMARK_GOAL_CITY) < 70.0:
 		route = "goal_city"
+		region_name = "Goal City"
+	elif data["river_mask"] > 0.15:
+		region_name = "Riverlands"
 	elif biome == "Forest":
 		route = "forest_valley"
+		region_name = "Whispering Woods"
 	elif biome == "Snow":
 		route = "snow_pass"
+		region_name = "Highland Frontier"
 	elif biome == "Desert":
 		route = "desert_canyon"
+		region_name = "Highland Frontier"
 
-	return {"biome": biome, "ground_type": ground, "route": route}
+	return {"biome": biome, "region_name": region_name, "ground_type": ground, "route": route}
 
 
 func get_height(wx: float, wz: float) -> float:
