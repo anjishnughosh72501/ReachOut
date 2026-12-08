@@ -305,24 +305,24 @@ func get_vertex_color(data: Dictionary, normal: Vector3) -> Color:
 	var y: float = data["y"]
 	var slope := clampf((0.88 - normal.y) * 5.0, 0.0, 1.0)
 
-	var fh := clampf((y + 16.0) / 32.0, 0.0, 1.0)
-	var c_forest := Color(0.14, 0.26, 0.10).lerp(Color(0.21, 0.36, 0.13), clampf(fh * 1.6, 0.0, 1.0))
-	c_forest = c_forest.lerp(Color(0.28, 0.42, 0.16), clampf((fh - 0.55) * 2.2, 0.0, 1.0))
-	c_forest = c_forest.lerp(Color(0.25, 0.20, 0.14), slope)
+	var fh := clampf((y + 14.0) / 28.0, 0.0, 1.0)
+	var c_forest := Color(0.11, 0.25, 0.09).lerp(Color(0.19, 0.37, 0.12), clampf(fh * 1.6, 0.0, 1.0))
+	c_forest = c_forest.lerp(Color(0.26, 0.44, 0.15), clampf((fh - 0.55) * 2.2, 0.0, 1.0))
+	c_forest = c_forest.lerp(Color(0.24, 0.19, 0.13), slope)
 
-	var sh := clampf((y - 2.0) / 26.0, 0.0, 1.0)
-	var c_snow := Color(0.74, 0.82, 0.90).lerp(Color(0.95, 0.97, 1.00), sh)
+	var sh := clampf((y - 2.0) / 24.0, 0.0, 1.0)
+	var c_snow := Color(0.68, 0.80, 0.94).lerp(Color(0.96, 0.98, 1.00), sh)
 	var snow_cliff := clampf((0.80 - normal.y) * 5.5, 0.0, 1.0)
-	c_snow = c_snow.lerp(Color(0.26, 0.29, 0.35), snow_cliff)
+	c_snow = c_snow.lerp(Color(0.24, 0.28, 0.36), snow_cliff)
 
 	var dh := clampf((y + 4.0) / 18.0, 0.0, 1.0)
-	var c_desert := Color(0.73, 0.56, 0.33).lerp(Color(0.91, 0.78, 0.52), dh)
+	var c_desert := Color(0.80, 0.59, 0.31).lerp(Color(0.95, 0.81, 0.50), dh)
 	var desert_cliff := clampf((0.82 - normal.y) * 4.5, 0.0, 1.0)
-	c_desert = c_desert.lerp(Color(0.56, 0.34, 0.21), desert_cliff)
+	c_desert = c_desert.lerp(Color(0.62, 0.34, 0.20), desert_cliff)
 
 	var ph := clampf((y + 6.0) / 12.0, 0.0, 1.0)
-	var c_plains := Color(0.27, 0.45, 0.15).lerp(Color(0.46, 0.57, 0.20), ph)
-	c_plains = c_plains.lerp(Color(0.36, 0.30, 0.19), slope * 0.8)
+	var c_plains := Color(0.26, 0.48, 0.14).lerp(Color(0.48, 0.62, 0.19), ph)
+	c_plains = c_plains.lerp(Color(0.36, 0.29, 0.18), slope * 0.8)
 
 	var wf: float = data["w_forest"]
 	var ws: float = data["w_snow"]
@@ -389,5 +389,7 @@ static func build_water_material() -> ShaderMaterial:
 static func build_shared_terrain_material(_p_seed: int, roughness: float = 0.95) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	mat.roughness = roughness
 	return mat

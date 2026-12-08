@@ -59,6 +59,7 @@ func _generate_landmarks() -> void:
 	_build_desert_canyon(root)
 	_build_goal_city(root)
 	_build_waypoints(root)
+	_build_distant_mountain_ring(root)
 	_build_connecting_paths(root)
 
 
@@ -213,6 +214,50 @@ func _build_distant_goal_spire() -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 0.0
 	return mi
+
+
+func _build_distant_mountain_ring(parent: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var segments := 48
+	var inner_r := 760.0
+	var outer_r := 920.0
+	var base_y := -12.0
+
+	for i in range(segments):
+		var a0 := float(i) / float(segments) * TAU
+		var a1 := float(i + 1) / float(segments) * TAU
+		var am := (a0 + a1) * 0.5
+		var peak_h := 78.0 + sin(float(i) * 2.3) * 28.0 + cos(float(i) * 4.1) * 16.0
+
+		var v_in0 := Vector3(cos(a0) * inner_r, base_y, sin(a0) * inner_r)
+		var v_in1 := Vector3(cos(a1) * inner_r, base_y, sin(a1) * inner_r)
+		var v_peak := Vector3(cos(am) * ((inner_r + outer_r) * 0.5), peak_h, sin(am) * ((inner_r + outer_r) * 0.5))
+
+		var c_base := Color(0.36, 0.42, 0.50)
+		var c_peak := Color(0.88, 0.92, 0.97)
+		var n := (v_in1 - v_in0).cross(v_peak - v_in0).normalized()
+		if n.y < 0.0:
+			n = -n
+
+		st.set_normal(n); st.set_color(c_base); st.add_vertex(v_in0)
+		st.set_normal(n); st.set_color(c_peak); st.add_vertex(v_peak)
+		st.set_normal(n); st.set_color(c_base); st.add_vertex(v_in1)
+
+	var ring := MeshInstance3D.new()
+	ring.name = "DistantMountainRing"
+	ring.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visibility_range_end = 0.0
+	parent.add_child(ring)
+	_set_editor_owner(ring)
 
 
 func _place_prop(
