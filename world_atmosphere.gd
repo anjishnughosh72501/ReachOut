@@ -23,9 +23,18 @@ signal route_changed(new_route: String)
 
 @export_group("Atmosphere & Blending")
 @export_range(0.5, 10.0) var blend_speed: float = 2.5
-@export var cloud_speed: float = 0.012
+@export var cloud_speed: float = 0.014
 @export var enable_weather_particles: bool = true
 @export var player_path: NodePath = NodePath("ProtoController")
+
+@export_group("Day / Night Cycle")
+@export var enable_day_night_cycle: bool = true
+@export_range(30.0, 1200.0) var day_length_seconds: float = 240.0
+@export_range(0.0, 1.0) var time_of_day: float = 0.28:
+	set(v):
+		time_of_day = fposmod(v, 1.0)
+		if is_node_ready():
+			_apply_atmosphere_at(_get_focus_position(), 1.0)
 
 var _math: WorldBiomeMath
 var _sun: DirectionalLight3D
@@ -83,6 +92,9 @@ func _process(delta: float) -> void:
 		_math = WorldBiomeMath.new(world_seed, world_size, water_level)
 	if _sun == null or _world_env == null or _sky_mat == null:
 		_setup_atmosphere()
+
+	if not Engine.is_editor_hint() and enable_day_night_cycle and day_length_seconds > 0.0:
+		time_of_day = fposmod(time_of_day + delta / day_length_seconds, 1.0)
 
 	var focus_pos := _get_focus_position()
 	var t := 1.0 - exp(-blend_speed * clampf(delta, 0.0, 0.25))
@@ -221,23 +233,53 @@ func _apply_atmosphere_at(pos: Vector3, t: float) -> void:
 	_cur_snow = lerpf(_cur_snow, tgt_snow, t)
 	_cur_sand = lerpf(_cur_sand, tgt_sand, t)
 
+	# Day / Night modulation (0.0 = midnight, 0.25 = sunrise, 0.50 = noon, 0.75 = sunset)
+	var sun_angle := (time_of_day - 0.25) * TAU
+	var sun_elev := sin(sun_angle) # +1 at noon, 0 at horizon, -1 at midnight
+	var day_factor := smoothstep(-0.12, 0.25, sun_elev)
+	var sunset_factor := (1.0 - smoothstep(0.0, 0.30, absf(sun_elev)))
+	var night_factor := 1.0 - day_factor
+
+	# Apply time-of-day tinting onto biome colors
+	var sunset_sky := Color(0.95, 0.52, 0.30)
+	var night_top := Color(0.03, 0.05, 0.12)
+	var night_hor := Color(0.08, 0.12, 0.22)
+	var night_cloud := Color(0.18, 0.22, 0.32)
+
+	var final_sky_top := _cur_sky_top.lerp(night_top, night_factor)
+	var final_sky_hor := _cur_sky_horizon.lerp(sunset_sky, sunset_factor * 0.65).lerp(night_hor, night_factor)
+	var final_sky_gnd := _cur_sky_ground.lerp(Color(0.03, 0.04, 0.06), night_factor)
+	var final_cloud_col := _cur_cloud_color.lerp(Color(1.0, 0.72, 0.52), sunset_factor * 0.55).lerp(night_cloud, night_factor)
+
+	var final_fog_col := _cur_fog_color.lerp(Color(0.88, 0.58, 0.42), sunset_factor * 0.45).lerp(Color(0.07, 0.10, 0.18), night_factor)
+	var final_sun_col := _cur_sun_color.lerp(Color(1.0, 0.58, 0.32), sunset_factor * 0.75).lerp(Color(0.55, 0.68, 0.95), night_factor)
+	var final_sun_eng := lerpf(0.24, _cur_sun_energy, day_factor)
+	var final_amb_col := _cur_ambient_color.lerp(Color(0.14, 0.18, 0.30), night_factor)
+	var final_amb_eng := lerpf(0.28, _cur_ambient_energy, day_factor)
+
+	# Orbit directional light (flips to gentle moonlight at night)
+	var sun_dir := Vector3(cos(sun_angle) * 0.85, maxf(absf(sun_elev), 0.18), sin(sun_angle) * 0.35 + 0.32).normalized()
+
 	if _sky_mat != null:
-		_sky_mat.set_shader_parameter("sky_top_color", _cur_sky_top)
-		_sky_mat.set_shader_parameter("sky_horizon_color", _cur_sky_horizon)
-		_sky_mat.set_shader_parameter("sky_ground_color", _cur_sky_ground)
-		_sky_mat.set_shader_parameter("cloud_color", _cur_cloud_color)
+		_sky_mat.set_shader_parameter("sky_top_color", final_sky_top)
+		_sky_mat.set_shader_parameter("sky_horizon_color", final_sky_hor)
+		_sky_mat.set_shader_parameter("sky_ground_color", final_sky_gnd)
+		_sky_mat.set_shader_parameter("cloud_color", final_cloud_col)
 		_sky_mat.set_shader_parameter("cloud_density", _cur_cloud_density)
 		_sky_mat.set_shader_parameter("cloud_speed", cloud_speed)
+		_sky_mat.set_shader_parameter("sun_dir", Vector3(cos(sun_angle) * 0.85, sun_elev, sin(sun_angle) * 0.35 + 0.32).normalized())
+		_sky_mat.set_shader_parameter("night_factor", night_factor)
 
 	if _env != null:
-		_env.fog_light_color = _cur_fog_color
+		_env.fog_light_color = final_fog_col
 		_env.fog_density = _cur_fog_density
-		_env.ambient_light_color = _cur_ambient_color
-		_env.ambient_light_energy = _cur_ambient_energy
+		_env.ambient_light_color = final_amb_col
+		_env.ambient_light_energy = final_amb_eng
 
 	if _sun != null:
-		_sun.light_color = _cur_sun_color
-		_sun.light_energy = _cur_sun_energy
+		_sun.look_at_from_position(sun_dir * 50.0, Vector3.ZERO, Vector3.UP)
+		_sun.light_color = final_sun_col
+		_sun.light_energy = final_sun_eng
 
 
 func _update_weather_particles(pos: Vector3) -> void:
@@ -291,7 +333,9 @@ func _build_cloud_sky_material() -> ShaderMaterial:
 	uniform vec3 sky_ground_color : source_color = vec3(0.18, 0.24, 0.16);
 	uniform vec3 cloud_color : source_color = vec3(0.96, 0.98, 1.0);
 	uniform float cloud_density : hint_range(0.0, 1.0) = 0.45;
-	uniform float cloud_speed = 0.012;
+	uniform float cloud_speed = 0.014;
+	uniform vec3 sun_dir = vec3(0.4, 0.7, 0.3);
+	uniform float night_factor = 0.0;
 
 	float hash21(vec2 p) {
 		p = fract(p * vec2(123.34, 456.21));
@@ -318,12 +362,28 @@ func _build_cloud_sky_material() -> ShaderMaterial:
 	}
 
 	void sky() {
-		float y = EYEDIR.y;
+		vec3 dir = normalize(EYEDIR);
+		float y = dir.y;
 		vec3 col;
 		if (y >= 0.0) {
 			float t_sky = pow(max(clamp(y, 0.0, 1.0), 0.0001), 0.55);
 			col = mix(sky_horizon_color, sky_top_color, t_sky);
-			vec2 uv = EYEDIR.xz / (y + 0.18) * 0.45 + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
+
+			// Sun & moon discs
+			float s_dot = max(dot(dir, normalize(sun_dir)), 0.0);
+			col += vec3(1.0, 0.92, 0.72) * smoothstep(0.9985, 0.9996, s_dot) * (1.0 - night_factor);
+			float m_dot = max(dot(dir, -normalize(sun_dir)), 0.0);
+			col += vec3(0.82, 0.88, 1.0) * smoothstep(0.9988, 0.9996, m_dot) * night_factor;
+
+			// Twinkling stars at night
+			if (night_factor > 0.05) {
+				vec2 star_uv = floor(dir.xz / (y + 0.25) * 90.0);
+				float star = smoothstep(0.993, 0.999, hash21(star_uv));
+				col += vec3(0.85, 0.90, 1.0) * star * night_factor * smoothstep(0.05, 0.35, y);
+			}
+
+			// Animated drifting clouds
+			vec2 uv = dir.xz / (y + 0.18) * 0.45 + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
 			float n = fbm_clouds(uv);
 			float thresh = mix(0.86, 0.34, cloud_density);
 			float cloud = smoothstep(thresh, thresh + 0.24, n) * smoothstep(0.02, 0.20, y);
