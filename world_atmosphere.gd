@@ -98,6 +98,9 @@ func _setup_atmosphere() -> void:
 		_sun.rotation_degrees = Vector3(-42.0, 35.0, 0.0)
 		_sun.shadow_enabled = true
 		add_child(_sun)
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 110.0
+	_sun.directional_shadow_blend_splits = false
 
 	_world_env = get_node_or_null("SharedWorldEnvironment") as WorldEnvironment
 	if _world_env == null:

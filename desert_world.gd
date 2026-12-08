@@ -17,7 +17,7 @@ extends Node3D
 		water_level = v
 		if is_node_ready(): _generate_world()
 @export var biome_grid_coord: Vector2i = Vector2i(1, -1)
-@export_range(32, 180) var terrain_resolution: int = 120:
+@export_range(32, 180) var terrain_resolution: int = 84:
 	set(v):
 		terrain_resolution = clampi(v, 32, 180)
 		if is_node_ready(): _generate_world()
@@ -28,30 +28,24 @@ extends Node3D
 	set(v):
 		scatter_nature_assets = v
 		if is_node_ready(): _generate_world()
-@export var rock_count: int = 110
-@export var dead_tree_count: int = 28
-@export var oasis_plant_count: int = 65
-@export var pebble_count: int = 180
+@export var rock_count: int = 120
+@export var dead_tree_count: int = 32
+@export var oasis_plant_count: int = 75
+@export var pebble_count: int = 220
 
 const NATURE_ASSET_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
 
 const DEAD_TREE_ASSETS: Array[String] = [
-	"Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb", "Dead Tree-Mcd2zYqyww.glb",
-	"Dead Tree-MlmK5488ou.glb", "Dead Tree-n8FhMgMldD.glb",
-	"Twisted Tree.glb", "Twisted Tree-7PDBpElkQr.glb",
+	"Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb", "Twisted Tree.glb",
 ]
 const ROCK_ASSETS: Array[String] = [
-	"Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Medium-s1OJ3bBzqc.glb",
-	"Rock Path Round Wide.glb", "Rock Path Square Wide.glb",
-	"Rock Path Round Thin.glb", "Rock Path Square Thin.glb",
+	"Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Square Wide.glb",
 ]
 const OASIS_ASSETS: Array[String] = [
-	"Grass Wispy.glb", "Grass Wispy-Msr9zx66VU.glb",
-	"Plant.glb", "Plant-xH5gNlQxAZ.glb", "Bush.glb",
+	"Grass Wispy.glb", "Plant.glb", "Bush.glb",
 ]
 const PEBBLE_ASSETS: Array[String] = [
-	"Pebble Round.glb", "Pebble Round-kAMfq1uJUY.glb",
-	"Pebble Square.glb", "Pebble Square-l5XiYQj1oD.glb",
+	"Pebble Round.glb", "Pebble Square.glb",
 ]
 
 var _math: WorldBiomeMath
@@ -227,24 +221,24 @@ func _scatter_all(parent: Node3D) -> void:
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DeadTrees", DEAD_TREE_ASSETS, dead_tree_count, {
 		"min_ny": 0.78, "min_s": 0.85, "max_s": 1.35, "sink": 0.20, "align": 0.08,
 		"spacing": 6.0, "collision": "tree",
-		"cast_shadows": true, "vis_end": 200.0,
+		"cast_shadows": true, "vis_end": 145.0,
 	}, occupied)
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DesertRocks", ROCK_ASSETS, rock_count, {
 		"min_ny": 0.55, "min_s": 0.80, "max_s": 1.90, "sink": 0.22, "align": 0.40,
 		"spacing": 3.0, "collision": "rock",
-		"cast_shadows": true, "vis_end": 160.0,
+		"cast_shadows": true, "vis_end": 120.0,
 	}, occupied)
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "OasisPlants", OASIS_ASSETS, oasis_plant_count, {
 		"min_ny": 0.70, "min_s": 0.80, "max_s": 1.40, "sink": 0.06, "align": 0.30,
 		"min_y": water_level + 0.15, "min_river": 0.06,
-		"cast_shadows": false, "vis_end": 85.0,
+		"cast_shadows": false, "vis_end": 65.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DesertPebbles", PEBBLE_ASSETS, pebble_count, {
 		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.04, "align": 0.55,
-		"cast_shadows": false, "vis_end": 65.0,
+		"cast_shadows": false, "vis_end": 45.0,
 	})
 
 

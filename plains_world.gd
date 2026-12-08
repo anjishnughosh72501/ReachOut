@@ -17,14 +17,14 @@ extends Node3D
 		water_level = v
 		if is_node_ready(): _generate_world()
 @export var biome_grid_coord: Vector2i = Vector2i(1, 0)
-@export_range(32, 180) var terrain_resolution: int = 120:
+@export_range(32, 180) var terrain_resolution: int = 84:
 	set(v):
 		terrain_resolution = clampi(v, 32, 180)
 		if is_node_ready(): _generate_world()
 @export var create_environment: bool = false
 
 @export_group("Plains Grass & Nature")
-@export var grass_count: int = 3500:
+@export var grass_count: int = 2400:
 	set(v):
 		grass_count = maxi(0, v)
 		if is_node_ready(): _generate_world()
@@ -32,17 +32,16 @@ extends Node3D
 	set(v):
 		scatter_nature_assets = v
 		if is_node_ready(): _generate_world()
-@export var tree_count: int = 24
-@export var bush_count: int = 520
-@export var pebble_count: int = 480
-@export var flower_count: int = 380
+@export var tree_count: int = 32
+@export var bush_count: int = 560
+@export var pebble_count: int = 440
+@export var flower_count: int = 460
 @export var rock_count: int = 35
 
 const NATURE_ASSET_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
 
 const TREE_ASSETS: Array[String] = [
 	"Tree.glb", "Tree-aVOxaHRPWe.glb", "Tree-QVOop92WmG.glb",
-	"Tree-qZtx0AHhcy.glb", "Tree-t9KbsfYdXz.glb",
 ]
 const BUSH_ASSETS: Array[String] = [
 	"Bush.glb", "Bush with Flowers.glb",
@@ -50,25 +49,19 @@ const BUSH_ASSETS: Array[String] = [
 const PEBBLE_ASSETS: Array[String] = [
 	"Pebble Round.glb",
 	"Pebble Round-icVsN3lmVy.glb",
-	"Pebble Round-kAMfq1uJUY.glb",
-	"Pebble Round-KYtJ6JNXh2.glb",
-	"Pebble Round-nMf8LHOsbM.glb",
 	"Pebble Square.glb",
 	"Pebble Square-2YtLzwgsWp.glb",
-	"Pebble Square-6juX57sLHe.glb",
-	"Pebble Square-l5XiYQj1oD.glb",
-	"Pebble Square-Mm4RMgwNO8.glb",
-	"Pebble Square-s71L3q1nXN.glb",
 ]
 const FLOWER_ASSETS: Array[String] = [
-	"Flower Group.glb", "Flower Group-LqTljN6Wg2.glb",
-	"Flower Single.glb", "Flower Single-GvfHo0roi3.glb",
-	"Clover.glb", "Clover-u5SOgBFiut.glb",
-	"Grass.glb", "Tall Grass.glb",
+	"Flower Group.glb",
+	"Flower Single.glb",
+	"Clover.glb",
+	"Grass.glb",
+	"Tall Grass.glb",
 ]
 const ROCK_ASSETS: Array[String] = [
-	"Rock Path Round Small.glb", "Rock Path Round Thin.glb",
-	"Rock Medium.glb", "Rock Medium-JQxF95498B.glb",
+	"Rock Path Round Small.glb",
+	"Rock Medium.glb",
 ]
 
 var _math: WorldBiomeMath
@@ -330,31 +323,31 @@ func _scatter_all(parent: Node3D) -> void:
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsTrees", TREE_ASSETS, tree_count, {
 		"min_ny": 0.84, "min_s": 0.90, "max_s": 1.45, "sink": 0.18, "align": 0.05,
 		"spacing": 10.0, "collision": "tree",
-		"cast_shadows": true, "vis_end": 220.0,
+		"cast_shadows": true, "vis_end": 150.0,
 	}, occupied)
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsRocks", ROCK_ASSETS, rock_count, {
 		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.12, "align": 0.40,
 		"spacing": 3.0, "collision": "rock",
-		"cast_shadows": true, "vis_end": 150.0,
+		"cast_shadows": true, "vis_end": 110.0,
 	})
 
 	var bush_total := _rng.randi_range(int(bush_count * 0.8), int(bush_count * 1.25))
 	var pebble_total := _rng.randi_range(int(pebble_count * 0.75), int(pebble_count * 1.3))
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsBushes", BUSH_ASSETS, bush_total, {
-		"min_ny": 0.76, "min_s": 0.75, "max_s": 1.40, "sink": 0.08, "align": 0.22,
-		"randomize_weights": true, "cast_shadows": true, "vis_end": 135.0,
+		"min_ny": 0.76, "min_s": 0.80, "max_s": 1.45, "sink": 0.08, "align": 0.22,
+		"randomize_weights": true, "cast_shadows": false, "vis_end": 85.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsPebbles", PEBBLE_ASSETS, pebble_total, {
 		"min_ny": 0.62, "min_s": 0.70, "max_s": 1.55, "sink": 0.04, "align": 0.55,
-		"randomize_weights": true, "cast_shadows": false, "vis_end": 65.0,
+		"randomize_weights": true, "cast_shadows": false, "vis_end": 45.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsFlowers", FLOWER_ASSETS, flower_count, {
-		"min_ny": 0.76, "min_s": 0.75, "max_s": 1.45, "sink": 0.04, "align": 0.40,
-		"cast_shadows": false, "vis_end": 85.0,
+		"min_ny": 0.76, "min_s": 0.80, "max_s": 1.50, "sink": 0.04, "align": 0.40,
+		"cast_shadows": false, "vis_end": 60.0,
 	})
 
 	# Riverbank rocks & lush water-edge plants

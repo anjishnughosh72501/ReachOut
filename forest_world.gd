@@ -52,15 +52,15 @@ extends Node3D
 		if is_node_ready():
 			_generate_world()
 
-## Mesh detail (keep <= 140 for smooth editor FPS)
-@export_range(32, 180) var terrain_resolution: int = 120:
+## Mesh detail (keep <= 100 for smooth Intel UHD FPS)
+@export_range(32, 180) var terrain_resolution: int = 84:
 	set(v):
 		terrain_resolution = clampi(v, 32, 180)
 		if is_node_ready():
 			_generate_world()
 
 @export_group("Grass Settings")
-@export var grass_count: int = 0:
+@export var grass_count: int = 1600:
 	set(v):
 		grass_count = maxi(0, v)
 		if is_node_ready():
@@ -80,7 +80,7 @@ extends Node3D
 		if is_node_ready():
 			_generate_world()
 
-@export var tree_count: int = 140:
+@export var tree_count: int = 340:
 	set(v):
 		tree_count = maxi(0, v)
 		if is_node_ready():
@@ -92,13 +92,13 @@ extends Node3D
 		if is_node_ready():
 			_generate_world()
 
-@export var bush_count: int = 140:
+@export var bush_count: int = 360:
 	set(v):
 		bush_count = maxi(0, v)
 		if is_node_ready():
 			_generate_world()
 
-@export var ground_cover_count: int = 240:
+@export var ground_cover_count: int = 480:
 	set(v):
 		ground_cover_count = maxi(0, v)
 		if is_node_ready():
@@ -115,81 +115,32 @@ const NATURE_ASSET_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
 const TREE_ASSETS: Array[String] = [
 	"Tree.glb",
 	"Tree-aVOxaHRPWe.glb",
-	"Tree-QVOop92WmG.glb",
-	"Tree-qZtx0AHhcy.glb",
-	"Tree-t9KbsfYdXz.glb",
 	"Pine.glb",
-	"Pine-699sFuLCN2.glb",
-	"Pine-79gmlLnweB.glb",
-	"Pine-rfnxJv0Rqa.glb",
-	"Pine-Zt62gceKXZ.glb",
 	"Twisted Tree.glb",
-	"Twisted Tree-7PDBpElkQr.glb",
-	"Twisted Tree-8oraKn9m0x.glb",
-	"Twisted Tree-9aWlx82xUf.glb",
-	"Twisted Tree-GVTsMmuzv7.glb",
 	"Dead Tree.glb",
-	"Dead Tree-CD4edbPSGm.glb",
-	"Dead Tree-Mcd2zYqyww.glb",
-	"Dead Tree-MlmK5488ou.glb",
-	"Dead Tree-n8FhMgMldD.glb",
 ]
 
 const ROCK_ASSETS: Array[String] = [
 	"Rock Medium.glb",
 	"Rock Medium-JQxF95498B.glb",
-	"Rock Medium-s1OJ3bBzqc.glb",
 	"Rock Path Round Small.glb",
-	"Rock Path Round Small-GMttpOEFKT.glb",
-	"Rock Path Round Small-yHEdadj5I0.glb",
-	"Rock Path Round Thin.glb",
 	"Rock Path Round Wide.glb",
-	"Rock Path Square Smal.glb",
-	"Rock Path Square Smal-cI9XBpVijV.glb",
-	"Rock Path Square Smal-w4TKZMjjcw.glb",
-	"Rock Path Square Thin.glb",
-	"Rock Path Square Wide.glb",
 ]
 
 const BUSH_ASSETS: Array[String] = [
 	"Bush.glb",
 	"Bush with Flowers.glb",
 	"Fern.glb",
-	"Plant.glb",
-	"Plant-xH5gNlQxAZ.glb",
 	"Plant Big.glb",
-	"Plant Big-MbhbP7JrTI.glb",
 ]
 
 const GROUND_COVER_ASSETS: Array[String] = [
 	"Clover.glb",
-	"Clover-u5SOgBFiut.glb",
 	"Flower Group.glb",
-	"Flower Group-LqTljN6Wg2.glb",
-	"Flower Petal.glb",
-	"Flower Petal-eVE0j49ux9.glb",
-	"Flower Petal-LqvxG9OBOU.glb",
-	"Flower Petal-niuBUEJdvM.glb",
-	"Flower Petal-tzG4JcqYWs.glb",
 	"Flower Single.glb",
-	"Flower Single-GvfHo0roi3.glb",
 	"Grass.glb",
-	"Grass Wispy.glb",
-	"Grass Wispy-Msr9zx66VU.glb",
 	"Tall Grass.glb",
 	"Mushroom.glb",
-	"Mushroom Laetiporus.glb",
-	"Pebble Round.glb",
-	"Pebble Round-icVsN3lmVy.glb",
-	"Pebble Round-kAMfq1uJUY.glb",
-	"Pebble Round-KYtJ6JNXh2.glb",
-	"Pebble Round-nMf8LHOsbM.glb",
-	"Pebble Square.glb",
-	"Pebble Square-2YtLzwgsWp.glb",
-	"Pebble Square-6juX57sLHe.glb",
-	"Pebble Square-l5XiYQj1oD.glb",
-	"Pebble Square-Mm4RMgwNO8.glb",
-	"Pebble Square-s71L3q1nXN.glb",
 ]
 
 var _math: WorldBiomeMath
@@ -411,6 +362,7 @@ func _create_grass(parent: Node3D) -> void:
 	var mm_instance := MultiMeshInstance3D.new()
 	mm_instance.name = "GrassField"
 	mm_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mm_instance.visibility_range_end = 65.0
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -527,26 +479,26 @@ func _scatter_nature_assets(parent: Node3D) -> void:
 
 	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Trees", TREE_ASSETS, tree_count, {
 		"min_ny": 0.78, "min_s": 0.85, "max_s": 1.45, "sink": 0.18, "align": 0.08,
-		"spacing": 4.5, "clear_radius": spawn_clear_radius, "collision": "tree",
-		"cluster_noise": grove_noise, "cluster_threshold": -0.08,
-		"cast_shadows": true, "vis_end": 220.0,
+		"spacing": 2.8, "clear_radius": spawn_clear_radius, "collision": "tree",
+		"cluster_noise": grove_noise, "cluster_threshold": -0.05,
+		"cast_shadows": true, "vis_end": 150.0,
 	}, occupied)
 
 	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Rocks", ROCK_ASSETS, rock_count, {
 		"min_ny": 0.55, "min_s": 0.75, "max_s": 1.55, "sink": 0.15, "align": 0.45,
 		"spacing": 2.5, "clear_radius": spawn_clear_radius, "collision": "rock",
-		"cast_shadows": true, "vis_end": 160.0,
+		"cast_shadows": true, "vis_end": 120.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "Bushes", BUSH_ASSETS, bush_count, {
-		"min_ny": 0.74, "min_s": 0.80, "max_s": 1.35, "sink": 0.08, "align": 0.25,
-		"spacing": 1.0, "cluster_noise": grove_noise, "cluster_threshold": -0.15,
-		"cast_shadows": true, "vis_end": 130.0,
+		"min_ny": 0.74, "min_s": 0.85, "max_s": 1.45, "sink": 0.08, "align": 0.25,
+		"spacing": 0.8, "cluster_noise": grove_noise, "cluster_threshold": -0.10,
+		"cast_shadows": false, "vis_end": 85.0,
 	})
 
 	WorldPropScatterer.scatter_chunked(props_root, _math, _rng, offset, world_size, water_level, "GroundCover", GROUND_COVER_ASSETS, ground_cover_count, {
-		"min_ny": 0.70, "min_s": 0.75, "max_s": 1.40, "sink": 0.04, "align": 0.55,
-		"cast_shadows": false, "vis_end": 75.0,
+		"min_ny": 0.70, "min_s": 0.80, "max_s": 1.45, "sink": 0.04, "align": 0.55,
+		"cast_shadows": false, "vis_end": 55.0,
 	})
 
 	# Riverbank rocks & lush water-edge plants

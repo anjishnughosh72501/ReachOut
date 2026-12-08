@@ -37,7 +37,7 @@ static func scatter_chunked(
 	if variant_meshes.is_empty():
 		return
 
-	var chunk_grid: int = cfg.get("chunk_grid", 3)
+	var chunk_grid: int = cfg.get("chunk_grid", 2)
 	var chunk_count := chunk_grid * chunk_grid
 	var half := world_size * 0.48
 	var chunk_step := (half * 2.0) / float(chunk_grid)
@@ -163,7 +163,7 @@ static func scatter_chunked(
 				mm_inst.multimesh = mm
 				mm_inst.cast_shadow = shadow_mode
 				mm_inst.visibility_range_end = vis_end
-				mm_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+				mm_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 				container.add_child(mm_inst)
 		if not chunk_has_any:
 			continue
