@@ -67,21 +67,40 @@ func _build_plains_hamlet(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	# Minimal 3-building riverside hamlet (scaled to match ProtoController height)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-18.0, -16.0), 0.4, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(18.0, -13.0), -0.6, BLDG_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(16.0, 17.0), -2.3, BLDG_SCALE, true)
+	# Minimal 3-building riverside hamlet facing the shared central well
+	var inn_off := Vector2(-18.0, -16.0)
+	var house_off := Vector2(18.0, -13.0)
+	var smith_off := Vector2(16.0, 17.0)
+	var stand_off := Vector2(-13.5, 11.5)
+
+	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + inn_off, atan2(-inn_off.x, -inn_off.y), BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + house_off, atan2(-house_off.x, -house_off.y), BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + smith_off, atan2(-smith_off.x, -smith_off.y), BLDG_SCALE, true)
 
 	# Village square centerpiece & props
 	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, 0.65)
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-13.5, 11.5), 1.1, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + stand_off, atan2(-stand_off.x, -stand_off.y), PROP_SCALE, true)
 	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false, 0.35)
 	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(9.5, 12.5), 0.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(11.0, 11.5), 0.9, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + Vector2(-20.0, 8.0), 0.2, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(-23.0, -3.0), 1.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(23.0, 3.0), 1.6, PROP_SCALE, false)
+
+	# Props & green bushes tucked against building walls to ground them
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + inn_off + Vector2(6.5, 5.5), 0.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + inn_off + Vector2(8.0, 4.5), 0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + inn_off + Vector2(-7.5, 6.5), 0.6, PROP_SCALE, false)
+	_place_prop(grp, NATURE_DIR + "Plant Big.glb", c + inn_off + Vector2(-6.5, -5.0), 0.2, 1.4, false)
+	_place_prop(grp, NATURE_DIR + "Fern.glb", c + house_off + Vector2(5.5, 5.0), 1.1, 1.3, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + house_off + Vector2(-5.5, 5.5), 0.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + house_off + Vector2(7.0, -3.5), 1.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + smith_off + Vector2(-6.0, -4.5), 0.7, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + smith_off + Vector2(-4.5, -5.5), 0.1, PROP_SCALE, false)
+	_place_prop(grp, NATURE_DIR + "Plant.glb", c + smith_off + Vector2(5.5, -4.0), 0.9, 1.4, false)
+	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + stand_off + Vector2(-5.5, -3.5), 0.2, PROP_SCALE, false)
+
+	# Pull-forward landmark visible from spawn, framed between two trees
+	var tower_pos := Vector2(172.0, 62.0)
+	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", tower_pos, 0.7, BLDG_SCALE, true)
+	_place_prop(grp, NATURE_DIR + "Tree.glb", tower_pos + Vector2(8.0, -11.0), 0.3, 1.35, true)
+	_place_prop(grp, NATURE_DIR + "Tree.glb", tower_pos + Vector2(-10.0, 8.0), 1.8, 1.25, true)
 
 
 func _build_desert_outpost(parent: Node3D) -> void:
@@ -200,7 +219,7 @@ func _build_connecting_paths(parent: Node3D) -> void:
 
 	_spawn_path_multimesh(path_grp, "PathStones", NATURE_DIR + "Rock Path Round Small.glb", stone_xforms, 75.0)
 	_spawn_path_multimesh(path_grp, "PathPebbles", NATURE_DIR + "Pebble Round.glb", pebble_xforms, 55.0)
-	_spawn_path_multimesh(path_grp, "PathEdgeBushes", NATURE_DIR + "Bush with Flowers.glb", edge_bush_xforms, 85.0)
+	_spawn_path_multimesh(path_grp, "PathEdgeBushes", NATURE_DIR + "Fern.glb", edge_bush_xforms, 85.0)
 
 
 func _spawn_path_multimesh(parent: Node3D, label: String, glb_path: String, xforms: Array[Transform3D], vis_end: float) -> void:

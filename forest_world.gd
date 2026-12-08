@@ -127,9 +127,8 @@ const ROCK_ASSETS: Array[String] = [
 ]
 
 const BUSH_ASSETS: Array[String] = [
-	"Bush.glb",
-	"Bush with Flowers.glb",
 	"Fern.glb",
+	"Plant.glb",
 	"Plant Big.glb",
 ]
 

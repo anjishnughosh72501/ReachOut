@@ -24,7 +24,7 @@ extends Node3D
 @export var create_environment: bool = false
 
 @export_group("Plains Grass & Nature")
-@export var grass_count: int = 2400:
+@export var grass_count: int = 6000:
 	set(v):
 		grass_count = maxi(0, v)
 		if is_node_ready(): _generate_world()
@@ -44,7 +44,7 @@ const TREE_ASSETS: Array[String] = [
 	"Tree.glb", "Tree-aVOxaHRPWe.glb", "Tree-QVOop92WmG.glb",
 ]
 const BUSH_ASSETS: Array[String] = [
-	"Bush.glb", "Bush with Flowers.glb",
+	"Fern.glb", "Plant.glb", "Plant Big.glb",
 ]
 const PEBBLE_ASSETS: Array[String] = [
 	"Pebble Round.glb",
@@ -255,6 +255,8 @@ func _create_meadow_grass(parent: Node3D) -> void:
 		var y: float = data["y"]
 		if y < water_level + 0.55:
 			continue
+		if _math.is_near_landmark_or_path(wx, wz, 3.2):
+			continue
 
 		var normal := _math.get_normal(wx, wz)
 		if normal.y < 0.80:
@@ -350,8 +352,14 @@ func _scatter_all(parent: Node3D) -> void:
 		"randomize_weights": true, "cast_shadows": false, "vis_end": 45.0,
 	})
 
+	var flower_cluster := FastNoiseLite.new()
+	flower_cluster.seed = world_seed + 3404
+	flower_cluster.frequency = 0.032
+	flower_cluster.fractal_octaves = 2
+
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsFlowers", FLOWER_ASSETS, flower_count, {
-		"min_ny": 0.76, "min_s": 0.80, "max_s": 1.50, "sink": 0.04, "align": 0.40,
+		"min_ny": 0.76, "min_s": 0.4, "max_s": 0.7, "sink": 0.03, "align": 0.40,
+		"cluster_noise": flower_cluster, "cluster_threshold": -0.05,
 		"cast_shadows": false, "vis_end": 60.0,
 	})
 

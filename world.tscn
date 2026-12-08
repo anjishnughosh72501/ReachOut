@@ -23,8 +23,9 @@
 [ext_resource type="PackedScene" uid="uid://cauxladia81i5" path="res://assets/Medieval Village Pack-glb/Mill.glb" id="21_g1i3r"]
 [ext_resource type="PackedScene" uid="uid://xmrbahfxe503" path="res://assets/Medieval Village Pack-glb/Rocks.glb" id="22_my276"]
 [ext_resource type="PackedScene" uid="uid://c8qb25k1lnfsv" path="res://assets/Medieval Village Pack-glb/Bell Tower.glb" id="23_yx0jh"]
+[ext_resource type="PackedScene" uid="uid://cyrjm3uve0nei" path="res://assets/Bridge by Pixel - 10nw136Xjl.glb" id="24_wjb0r"]
 
-[sub_resource type="Shader" id="Shader_1ew0l"]
+[sub_resource type="Shader" id="Shader_il2jm"]
 code = "
 	shader_type sky;
 
@@ -78,29 +79,34 @@ code = "
 	}
 	"
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ryup7"]
-shader = SubResource("Shader_1ew0l")
-shader_parameter/sky_top_color = Color(0.20000006, 0.50000024, 0.87999976, 1)
-shader_parameter/sky_horizon_color = Color(0.66000026, 0.82999974, 0.95999974, 1)
-shader_parameter/sky_ground_color = Color(0.23999994, 0.3599999, 0.15999994, 1)
-shader_parameter/cloud_color = Color(0.9899998, 0.9899998, 0.99999976, 1)
-shader_parameter/cloud_density = 0.3200000000000003
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wjb0r"]
+shader = SubResource("Shader_il2jm")
+shader_parameter/sky_top_color = Color(0.20000002, 0.50000006, 0.87999994, 1)
+shader_parameter/sky_horizon_color = Color(0.6600001, 0.8299999, 0.9599999, 1)
+shader_parameter/sky_ground_color = Color(0.23999998, 0.35999998, 0.15999998, 1)
+shader_parameter/cloud_color = Color(0.98999995, 0.98999995, 0.99999994, 1)
+shader_parameter/cloud_density = 0.32000000000000006
 shader_parameter/cloud_speed = 0.012
 
-[sub_resource type="Sky" id="Sky_ytpkv"]
-sky_material = SubResource("ShaderMaterial_ryup7")
+[sub_resource type="Sky" id="Sky_mc2jv"]
+sky_material = SubResource("ShaderMaterial_wjb0r")
+process_mode = 2
+radiance_size = 0
 
-[sub_resource type="Environment" id="Environment_jas3d"]
+[sub_resource type="Environment" id="Environment_bo7i5"]
 background_mode = 2
-sky = SubResource("Sky_ytpkv")
+sky = SubResource("Sky_mc2jv")
 ambient_light_source = 2
-ambient_light_color = Color(0.55999976, 0.67999977, 0.75999975, 1)
-ambient_light_sky_contribution = 0.45
+ambient_light_color = Color(0.55999994, 0.67999995, 0.75999993, 1)
+ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.48
+reflected_light_source = 1
 fog_enabled = true
-fog_light_color = Color(0.67999977, 0.81999975, 0.92999977, 1)
+fog_light_color = Color(0.67999995, 0.81999993, 0.92999995, 1)
 fog_density = 0.0014
 fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_saturation = 1.2
 
 [node name="World" type="Node3D" unique_id=1049028459]
 script = ExtResource("6_atm")
@@ -119,21 +125,21 @@ script = ExtResource("3_tlwt5")
 [node name="PlainsWorld" type="Node3D" parent="." unique_id=1732485153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 0)
 script = ExtResource("4_aqk2v")
-grass_count = 100
+grass_count = 6000
 
 [node name="ProtoController" parent="." unique_id=1547455696 instance=ExtResource("5_036b0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262.60953, 0.4485588, 0.60180086)
 
 [node name="SunLight" type="DirectionalLight3D" parent="." unique_id=1771263158]
 transform = Transform3D(0.819152, -0.383022, 0.426466, 0, 0.743145, 0.669131, -0.573576, -0.54812, 0.608749, 0, 0, 0)
-light_color = Color(0.99999976, 0.97000027, 0.88999975, 1)
+light_color = Color(0.99999994, 0.9700001, 0.8899999, 1)
 light_energy = 1.35
 shadow_enabled = true
-directional_shadow_mode = 1
-directional_shadow_max_distance = 110.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
 
 [node name="SharedWorldEnvironment" type="WorldEnvironment" parent="." unique_id=1674973845]
-environment = SubResource("Environment_jas3d")
+environment = SubResource("Environment_bo7i5")
 
 [node name="LandmarksAndPaths" type="Node3D" parent="." unique_id=1166288440]
 script = ExtResource("11_land")
@@ -142,89 +148,92 @@ script = ExtResource("11_land")
 
 [node name="ForestGazeboClearing" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks" unique_id=136890174]
 
-[node name="Root Scene" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1294237349 instance=ExtResource("8_il2jm")]
+[node name="Root Scene" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1294237349 instance=ExtResource("8_il2jm")]
 transform = Transform3D(3.5000317, 0, 1.4797896, 0, 3.8, 0, -1.4797896, 0, 3.5000317, -35, -0.9061689, -35)
 
-[node name="@Node3D@20700" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1090423860 instance=ExtResource("9_wjb0r")]
+[node name="@Node3D@20700" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1090423860 instance=ExtResource("9_wjb0r")]
 transform = Transform3D(2.75, 0, 0, 0, 2.75, 0, 0, 0, 2.75, -27, -0.9061689, -29)
 
-[node name="@Node3D@20701" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=464939166 instance=ExtResource("10_mc2jv")]
+[node name="@Node3D@20701" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=464939166 instance=ExtResource("10_mc2jv")]
 transform = Transform3D(1.9159435, 0, 1.9727292, 0, 2.75, 0, -1.9727292, 0, 1.9159435, -42, -0.9061689, -30.2)
 
-[node name="@Node3D@20702" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=278392119 instance=ExtResource("10_mc2jv")]
+[node name="@Node3D@20702" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=278392119 instance=ExtResource("10_mc2jv")]
 transform = Transform3D(-1.8322589, 0, -2.0506895, 0, 2.75, 0, 2.0506895, 0, -1.8322589, -28, -0.9061689, -40)
 
-[node name="@Node3D@20703" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1056313975 instance=ExtResource("11_bo7i5")]
+[node name="@Node3D@20703" parent="LandmarksAndPaths/_GeneratedLandmarks/ForestGazeboClearing" unique_id=1056313975 instance=ExtResource("11_bo7i5")]
 transform = Transform3D(2.6271753, 0, 0.8126806, 0, 2.75, 0, -0.8126806, 0, 2.6271753, -43.5, -0.21616888, -42.5)
 
 [node name="PlainsRiversideHamlet" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks" unique_id=1224704634]
 
-[node name="Root Scene" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=633656618 instance=ExtResource("12_4h6ng")]
+[node name="Root Scene" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=633656618 instance=ExtResource("12_4h6ng")]
 transform = Transform3D(3.5000317, 0, 1.4797896, 0, 3.8, 0, -1.4797896, 0, 3.5000317, 197, -0.768938, 19)
 
-[node name="@Node3D@20704" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1609182796 instance=ExtResource("13_o3ebs")]
+[node name="@Node3D@20704" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1609182796 instance=ExtResource("13_o3ebs")]
 transform = Transform3D(3.1362753, 0, -2.1456413, 0, 3.8, 0, 2.1456413, 0, 3.1362753, 233, -0.768938, 22)
 
-[node name="@Node3D@20705" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=581164759 instance=ExtResource("14_k83mh")]
+[node name="@Node3D@20705" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=581164759 instance=ExtResource("14_k83mh")]
 transform = Transform3D(-2.5318487, 0, -2.83368, 0, 3.8, 0, 2.83368, 0, -2.5318487, 231, -0.768938, 52)
 
-[node name="@Node3D@20706" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=587156787 instance=ExtResource("11_bo7i5")]
+[node name="@Node3D@20706" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=587156787 instance=ExtResource("11_bo7i5")]
 transform = Transform3D(2.695183, 0, 0.54634064, 0, 2.75, 0, -0.54634064, 0, 2.695183, 215, -0.078938015, 35)
 
-[node name="@Node3D@20707" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1594696376 instance=ExtResource("15_qktwf")]
+[node name="@Node3D@20707" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1594696376 instance=ExtResource("15_qktwf")]
 transform = Transform3D(1.2473892, 0, 2.4508204, 0, 2.75, 0, -2.4508204, 0, 1.2473892, 201.5, -0.768938, 46.5)
 
-[node name="@Node3D@20708" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1034012177 instance=ExtResource("16_bh8nc")]
+[node name="@Node3D@20708" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1034012177 instance=ExtResource("16_bh8nc")]
 transform = Transform3D(1.7094275, 0, -2.154149, 0, 2.75, 0, 2.154149, 0, 1.7094275, 221.5, -0.37893802, 41.5)
 
-[node name="@Node3D@20709" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1106001622 instance=ExtResource("10_mc2jv")]
+[node name="@Node3D@20709" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1106001622 instance=ExtResource("10_mc2jv")]
 transform = Transform3D(2.413352, 0, 1.3184203, 0, 2.75, 0, -1.3184203, 0, 2.413352, 209.5, -0.768938, 30.5)
 
-[node name="@Node3D@20710" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=738506586 instance=ExtResource("17_jjr1n")]
+[node name="@Node3D@20710" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=738506586 instance=ExtResource("17_jjr1n")]
 transform = Transform3D(2.5329177, 0, 1.0709004, 0, 2.75, 0, -1.0709004, 0, 2.5329177, 224.5, -0.768938, 47.5)
 
-[node name="@Node3D@20711" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=900336535 instance=ExtResource("18_gggvi")]
+[node name="@Node3D@20711" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=900336535 instance=ExtResource("18_gggvi")]
 transform = Transform3D(1.7094275, 0, 2.154149, 0, 2.75, 0, -2.154149, 0, 1.7094275, 226, -0.768938, 46.5)
 
-[node name="@Node3D@20712" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=274647563 instance=ExtResource("19_w44yn")]
+[node name="@Node3D@20712" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=274647563 instance=ExtResource("19_w44yn")]
 transform = Transform3D(2.695183, 0, 0.54634064, 0, 2.75, 0, -0.54634064, 0, 2.695183, 195, -0.768938, 43)
 
-[node name="@Node3D@20713" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1778076887 instance=ExtResource("20_6ah6f")]
+[node name="@Node3D@20713" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=1778076887 instance=ExtResource("20_6ah6f")]
 transform = Transform3D(0.1945273, 0, 2.7431111, 0, 2.75, 0, -2.7431111, 0, 0.1945273, 192, -0.768938, 32)
 
-[node name="@Node3D@20714" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=94476646 instance=ExtResource("20_6ah6f")]
+[node name="@Node3D@20714" parent="LandmarksAndPaths/_GeneratedLandmarks/PlainsRiversideHamlet" unique_id=94476646 instance=ExtResource("20_6ah6f")]
 transform = Transform3D(-0.08029875, 0, 2.7488275, 0, 2.75, 0, -2.7488275, 0, -0.08029875, 238, -0.768938, 38)
 
 [node name="DesertMillOutpost" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks" unique_id=1879571525]
 
-[node name="Root Scene" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1416998216 instance=ExtResource("21_g1i3r")]
+[node name="Root Scene2" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=112022033 instance=ExtResource("24_wjb0r")]
+transform = Transform3D(-0.5319912, -3.7627618, -0.08240299, -0.037181772, 0.10669398, -3.039113, 4.698663, -0.42518234, -0.03337913, 195.30975, 5.0331984, -132.29941)
+
+[node name="Root Scene" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1416998216 instance=ExtResource("21_g1i3r")]
 transform = Transform3D(3.3348136, 0, -1.821817, 0, 3.8, 0, 1.821817, 0, 3.3348136, 235, 6.0350375, -216)
 
-[node name="@Node3D@20715" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=569760059 instance=ExtResource("9_wjb0r")]
+[node name="@Node3D@20715" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=569760059 instance=ExtResource("9_wjb0r")]
 transform = Transform3D(2.75, 0, 0, 0, 2.75, 0, 0, 0, 2.75, 228.2, 6.0350375, -203.2)
 
-[node name="@Node3D@20716" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=2003289562 instance=ExtResource("16_bh8nc")]
+[node name="@Node3D@20716" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=2003289562 instance=ExtResource("16_bh8nc")]
 transform = Transform3D(0.9964837, 0, 2.5631075, 0, 2.75, 0, -2.5631075, 0, 0.9964837, 243, 6.425038, -204)
 
-[node name="@Node3D@20717" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1590243725 instance=ExtResource("22_my276")]
+[node name="@Node3D@20717" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1590243725 instance=ExtResource("22_my276")]
 transform = Transform3D(2.103316, 0, 1.7715986, 0, 2.75, 0, -1.7715986, 0, 2.103316, 224.5, 6.0350375, -215)
 
-[node name="@Node3D@20718" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1836223938 instance=ExtResource("18_gggvi")]
+[node name="@Node3D@20718" parent="LandmarksAndPaths/_GeneratedLandmarks/DesertMillOutpost" unique_id=1836223938 instance=ExtResource("18_gggvi")]
 transform = Transform3D(2.6271753, 0, 0.8126806, 0, 2.75, 0, -0.8126806, 0, 2.6271753, 240.2, 6.0350375, -206)
 
 [node name="SnowBellLookout" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks" unique_id=741831427]
 
-[node name="Root Scene" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=855725915 instance=ExtResource("23_yx0jh")]
+[node name="Root Scene" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=855725915 instance=ExtResource("23_yx0jh")]
 transform = Transform3D(3.724253, 0, 0.75494343, 0, 3.8, 0, -0.75494343, 0, 3.724253, -30, 11.152688, -245)
 
-[node name="@Node3D@20719" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=1677809172 instance=ExtResource("9_wjb0r")]
+[node name="@Node3D@20719" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=1677809172 instance=ExtResource("9_wjb0r")]
 transform = Transform3D(2.75, 0, 0, 0, 2.75, 0, 0, 0, 2.75, -23.5, 11.152688, -239.2)
 
-[node name="@Node3D@20720" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=861512576 instance=ExtResource("18_gggvi")]
+[node name="@Node3D@20720" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=861512576 instance=ExtResource("18_gggvi")]
 transform = Transform3D(2.413352, 0, 1.3184203, 0, 2.75, 0, -1.3184203, 0, 2.413352, -35.8, 11.152688, -240.5)
 
-[node name="@Node3D@20721" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=1099185048 instance=ExtResource("17_jjr1n")]
+[node name="@Node3D@20721" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=1099185048 instance=ExtResource("17_jjr1n")]
 transform = Transform3D(2.7362614, 0, 0.2745419, 0, 2.75, 0, -0.2745419, 0, 2.7362614, -36.8, 11.152688, -241.8)
 
-[node name="@Node3D@20722" type="Node3D" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=892339120 instance=ExtResource("20_6ah6f")]
+[node name="@Node3D@20722" parent="LandmarksAndPaths/_GeneratedLandmarks/SnowBellLookout" unique_id=892339120 instance=ExtResource("20_6ah6f")]
 transform = Transform3D(1.9159435, 0, 1.9727292, 0, 2.75, 0, -1.9727292, 0, 1.9159435, -21.8, 11.152688, -248.8)

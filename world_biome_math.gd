@@ -14,11 +14,21 @@ const LANDMARK_PADS: Array[Dictionary] = [
 	{"pos": LANDMARK_SNOW, "flat_r": 12.0, "blend_r": 24.0},
 ]
 
+const SPAWN_POS := Vector2(262.0, 0.6)
+
 const PATH_LINKS: Array = [
+	[SPAWN_POS, LANDMARK_PLAINS],
 	[LANDMARK_FOREST, LANDMARK_PLAINS],
 	[LANDMARK_PLAINS, LANDMARK_DESERT],
 	[LANDMARK_DESERT, LANDMARK_SNOW],
 	[LANDMARK_SNOW, LANDMARK_FOREST],
+]
+
+const VILLAGE_BLDG_OFFSETS: Array[Vector2] = [
+	Vector2(-18.0, -16.0),
+	Vector2(18.0, -13.0),
+	Vector2(16.0, 17.0),
+	Vector2(-13.5, 11.5),
 ]
 
 var world_seed: int
@@ -189,7 +199,17 @@ func sample(wx: float, wz: float) -> Dictionary:
 			y = lerpf(y, _pad_heights[i], k)
 
 	var path_mask := get_path_mask(wx, wz)
+	var bare_earth := 0.0
+	if wp.distance_to(LANDMARK_PLAINS) < 10.0:
+		bare_earth = maxf(bare_earth, 1.0 - smoothstep(4.0, 10.0, wp.distance_to(LANDMARK_PLAINS)))
+	for off in VILLAGE_BLDG_OFFSETS:
+		var d_b := wp.distance_to(LANDMARK_PLAINS + off)
+		if d_b < 11.0:
+			bare_earth = maxf(bare_earth, 1.0 - smoothstep(6.0, 11.0, d_b))
+
 	data["path_mask"] = path_mask
+	data["bare_earth"] = bare_earth
+	data["patch"] = _detail_noise.get_noise_2d(wx * 1.7, wz * 1.7)
 	data["y"] = y
 	return data
 
@@ -291,12 +311,15 @@ func get_vertex_color(data: Dictionary, normal: Vector3) -> Color:
 		var wet := smoothstep(0.35, 0.85, r_mask)
 		col = col.lerp(shore_col.lerp(bed_col, wet), smoothstep(0.12, 0.65, r_mask))
 
-	# Packed-earth / stone path tinting (dry land)
+	# Packed-earth / stone path & bare earth around buildings (dry land)
 	var p_mask: float = data.get("path_mask", 0.0)
-	if p_mask > 0.01 and r_mask < 0.45:
+	var b_mask: float = data.get("bare_earth", 0.0)
+	var dirt_mask := maxf(p_mask, b_mask)
+	if dirt_mask > 0.01 and r_mask < 0.45:
 		var path_col := Color(0.46, 0.38, 0.28)
-		col = col.lerp(path_col, clampf(p_mask * 0.85, 0.0, 0.85))
+		col = col.lerp(path_col, clampf(dirt_mask * 0.88, 0.0, 0.88))
 
+	col = col.lerp(col.darkened(0.18), smoothstep(0.05, 0.2, data.get("patch", 0.0)))
 	return col
 
 
