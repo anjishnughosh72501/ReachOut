@@ -2,6 +2,89 @@
 
 [ext_resource type="Script" uid="uid://dhyaqd8e1c1sm" path="res://biome_settings.gd" id="1_biome"]
 [ext_resource type="Texture2D" uid="uid://dbn5lipc4gye2" path="res://assets/Soft Skies/skies/sky_overcast_grey_2048x1024.png" id="2_sky"]
+[ext_resource type="Script" path="res://biome_prop_layer.gd" id="3_layer"]
+
+[sub_resource type="Resource" id="Layer_Pines"]
+script = ExtResource("3_layer")
+layer_name = "Pines"
+assets = Array[String](["Pine.glb", "Pine-699sFuLCN2.glb", "Pine-79gmlLnweB.glb"])
+count = 200
+min_normal_y = 0.76
+min_scale = 0.90
+max_scale = 1.50
+y_sink = 0.22
+slope_align = 0.06
+spacing = 3.2
+max_elevation = 26.0
+cluster_frequency = 0.018
+cluster_threshold = -0.14
+seed_offset = 1105
+collision_type = "tree"
+snow_tint = true
+cast_shadows = true
+visibility_end = 150.0
+
+[sub_resource type="Resource" id="Layer_DeadTrees"]
+script = ExtResource("3_layer")
+layer_name = "DeadTrees"
+assets = Array[String](["Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb"])
+count = 45
+min_normal_y = 0.74
+min_scale = 0.80
+max_scale = 1.30
+y_sink = 0.18
+slope_align = 0.10
+spacing = 3.5
+max_elevation = 28.0
+collision_type = "tree"
+cast_shadows = true
+visibility_end = 140.0
+
+[sub_resource type="Resource" id="Layer_Rocks"]
+script = ExtResource("3_layer")
+layer_name = "Rocks"
+assets = Array[String](["Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Round Wide.glb"])
+count = 95
+min_normal_y = 0.50
+min_scale = 0.85
+max_scale = 1.75
+y_sink = 0.18
+slope_align = 0.45
+spacing = 2.5
+max_elevation = 60.0
+collision_type = "rock"
+cast_shadows = true
+visibility_end = 120.0
+
+[sub_resource type="Resource" id="Layer_SnowSmallBushes"]
+script = ExtResource("3_layer")
+layer_name = "SnowSmallBushes"
+assets = Array[String](["Grass Wispy.glb", "Fern.glb", "Bush with Flowers.glb"])
+count = 380
+min_normal_y = 0.70
+min_scale = 0.28
+max_scale = 0.50
+y_sink = 0.05
+slope_align = 0.35
+max_elevation = 30.0
+cluster_frequency = 0.018
+cluster_threshold = -0.20
+seed_offset = 1105
+snow_tint = true
+visibility_end = 70.0
+
+[sub_resource type="Resource" id="Layer_Pebbles"]
+script = ExtResource("3_layer")
+layer_name = "Pebbles"
+assets = Array[String](["Pebble Round.glb", "Pebble Square.glb"])
+count = 280
+min_normal_y = 0.62
+min_scale = 0.55
+max_scale = 1.15
+y_sink = 0.04
+slope_align = 0.55
+max_elevation = 45.0
+visibility_end = 50.0
 
 [resource]
 script = ExtResource("1_biome")
@@ -19,3 +102,6 @@ sun_energy = 1.08
 ambient_color = Color(0.68, 0.76, 0.86, 1)
 ambient_energy = 0.6
 snow_intensity = 0.85
+terrain_roughness = 0.85
+seed_offset = 1001
+prop_layers = Array[ExtResource("3_layer")]([SubResource("Layer_Pines"), SubResource("Layer_DeadTrees"), SubResource("Layer_Rocks"), SubResource("Layer_SnowSmallBushes"), SubResource("Layer_Pebbles")])

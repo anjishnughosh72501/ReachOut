@@ -1,56 +1,55 @@
 @tool
+class_name BiomeTerrainChunk
 extends Node3D
 
-@export_tool_button("Generate / Refresh Desert Biome") var generate_button = _generate_world
+@export_tool_button("Generate / Refresh Biome") var generate_button = _generate_world
+
+@export_group("Biome Data")
+@export var biome_settings: BiomeSettings:
+	set(v):
+		biome_settings = v
+		if is_node_ready():
+			_generate_world()
 
 @export_group("World Alignment")
 @export var world_size: float = 250.0:
 	set(v):
 		world_size = maxf(20.0, v)
-		if is_node_ready(): _generate_world()
+		if is_node_ready():
+			_generate_world()
 @export var world_seed: int = 42:
 	set(v):
 		world_seed = v
-		if is_node_ready(): _generate_world()
+		if is_node_ready():
+			_generate_world()
 @export var water_level: float = -3.2:
 	set(v):
 		water_level = v
-		if is_node_ready(): _generate_world()
-@export var biome_grid_coord: Vector2i = Vector2i(1, -1)
+		if is_node_ready():
+			_generate_world()
+@export var biome_grid_coord: Vector2i = Vector2i.ZERO:
+	set(v):
+		biome_grid_coord = v
+		if is_node_ready():
+			_generate_world()
 @export_range(32, 180) var terrain_resolution: int = 84:
 	set(v):
 		terrain_resolution = clampi(v, 32, 180)
-		if is_node_ready(): _generate_world()
-@export var create_environment: bool = false
-
-@export_group("Desert Assets")
+		if is_node_ready():
+			_generate_world()
 @export var scatter_nature_assets: bool = true:
 	set(v):
 		scatter_nature_assets = v
-		if is_node_ready(): _generate_world()
-@export var rock_count: int = 120
-@export var dead_tree_count: int = 32
-@export var oasis_plant_count: int = 75
-@export var pebble_count: int = 220
-
-const NATURE_ASSET_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
-
-const DEAD_TREE_ASSETS: Array[String] = [
-	"Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb",
-]
-const ROCK_ASSETS: Array[String] = [
-	"Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Square Wide.glb",
-]
-const OASIS_ASSETS: Array[String] = [
-	"Grass Wispy.glb", "Plant.glb", "Bush.glb",
-]
-const PEBBLE_ASSETS: Array[String] = [
-	"Pebble Round.glb", "Pebble Square.glb",
-]
+		if is_node_ready():
+			_generate_world()
+@export var create_environment: bool = false:
+	set(v):
+		create_environment = v
+		if is_node_ready():
+			_generate_world()
 
 var _math: WorldBiomeMath
 var _rng := RandomNumberGenerator.new()
-var _scene_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,31 +60,40 @@ func _world_offset() -> Vector2:
 	return Vector2(biome_grid_coord) * world_size
 
 
+func get_terrain_height(x: float, z: float) -> float:
+	if _math == null:
+		_math = WorldBiomeMath.new(world_seed, world_size, water_level)
+	var offset := _world_offset()
+	return _math.get_height(offset.x + x, offset.y + z)
+
+
 func _generate_world() -> void:
 	position = Vector3(biome_grid_coord.x * world_size, 0.0, biome_grid_coord.y * world_size)
-	var old := get_node_or_null("_GeneratedDesert")
+
+	var old := get_node_or_null("_GeneratedBiome")
 	if old != null:
 		remove_child(old)
 		old.queue_free()
 
 	var root := Node3D.new()
-	root.name = "_GeneratedDesert"
+	root.name = "_GeneratedBiome"
 	add_child(root)
 
 	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
-	_rng.seed = world_seed + 2002
+	var s_off := biome_settings.seed_offset if biome_settings != null else 0
+	_rng.seed = world_seed + s_off
 
 	if create_environment:
 		_setup_standalone_environment(root)
 
 	_create_terrain_and_water(root)
-	if scatter_nature_assets:
-		_scatter_all(root)
+	if scatter_nature_assets and biome_settings != null:
+		_scatter_from_settings(root)
 
 
 func _create_terrain_and_water(parent: Node3D) -> void:
 	var static_body := StaticBody3D.new()
-	static_body.name = "DesertTerrain"
+	static_body.name = "Terrain"
 	parent.add_child(static_body)
 
 	var res := terrain_resolution
@@ -173,9 +181,10 @@ func _create_terrain_and_water(parent: Node3D) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
+	var roughness := biome_settings.terrain_roughness if biome_settings != null else 0.94
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = WorldBiomeMath.build_shared_terrain_material(world_seed, 0.96)
+	mesh_instance.material_override = WorldBiomeMath.build_shared_terrain_material(world_seed, roughness)
 	static_body.add_child(mesh_instance)
 
 	var shape := HeightMapShape3D.new()
@@ -203,49 +212,74 @@ func _create_terrain_and_water(parent: Node3D) -> void:
 		var w_mesh := ArrayMesh.new()
 		w_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, w_arr)
 		var water := MeshInstance3D.new()
-		water.name = "DesertRiverWater"
+		water.name = "RiverWater"
 		water.mesh = w_mesh
 		water.material_override = WorldBiomeMath.build_water_material()
 		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(water)
 
 
-func _scatter_all(parent: Node3D) -> void:
+func _scatter_from_settings(parent: Node3D) -> void:
 	var props := Node3D.new()
-	props.name = "DesertProps"
+	props.name = "BiomeProps"
 	parent.add_child(props)
 
 	var offset := _world_offset()
 	var occupied: Array[Vector2] = []
+	var noise_cache: Dictionary = {}
 
-	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DeadTrees", DEAD_TREE_ASSETS, dead_tree_count, {
-		"min_ny": 0.78, "min_s": 0.85, "max_s": 1.35, "sink": 0.20, "align": 0.08,
-		"spacing": 6.0, "collision": "tree",
-		"cast_shadows": true, "vis_end": 145.0,
-	}, occupied)
+	for layer in biome_settings.prop_layers:
+		if layer == null or layer.count <= 0 or layer.assets.is_empty():
+			continue
 
-	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DesertRocks", ROCK_ASSETS, rock_count, {
-		"min_ny": 0.55, "min_s": 0.80, "max_s": 1.90, "sink": 0.22, "align": 0.40,
-		"spacing": 3.0, "collision": "rock",
-		"cast_shadows": true, "vis_end": 120.0,
-	}, occupied)
+		var target := layer.count
+		if layer.randomize_total:
+			target = _rng.randi_range(int(layer.count * 0.78), int(layer.count * 1.25))
 
-	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "OasisPlants", OASIS_ASSETS, oasis_plant_count, {
-		"min_ny": 0.70, "min_s": 0.80, "max_s": 1.40, "sink": 0.06, "align": 0.30,
-		"min_y": water_level + 0.15, "min_river": 0.06,
-		"cast_shadows": false, "vis_end": 65.0,
-	})
+		var c_noise: FastNoiseLite = null
+		if layer.cluster_frequency > 0.0:
+			var key := "%s_%.4f_%d" % [biome_settings.biome_name, layer.cluster_frequency, layer.seed_offset]
+			if noise_cache.has(key):
+				c_noise = noise_cache[key] as FastNoiseLite
+			else:
+				c_noise = FastNoiseLite.new()
+				c_noise.seed = world_seed + layer.seed_offset
+				c_noise.frequency = layer.cluster_frequency
+				c_noise.fractal_octaves = 2
+				noise_cache[key] = c_noise
 
-	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "DesertPebbles", PEBBLE_ASSETS, pebble_count, {
-		"min_ny": 0.65, "min_s": 0.75, "max_s": 1.35, "sink": 0.04, "align": 0.55,
-		"cast_shadows": false, "vis_end": 45.0,
-	})
+		var cfg := {
+			"min_ny": layer.min_normal_y,
+			"min_s": layer.min_scale,
+			"max_s": layer.max_scale,
+			"sink": layer.y_sink,
+			"align": layer.slope_align,
+			"spacing": layer.spacing,
+			"min_y": water_level + layer.above_water_offset,
+			"max_y": layer.max_elevation,
+			"min_river": layer.min_river_mask,
+			"clear_radius": layer.clear_radius,
+			"ignore_paths": layer.ignore_paths,
+			"collision": layer.collision_type,
+			"snow_tint": layer.snow_tint,
+			"cast_shadows": layer.cast_shadows,
+			"vis_end": layer.visibility_end,
+			"randomize_weights": layer.randomize_weights,
+			"cluster_noise": c_noise,
+			"cluster_threshold": layer.cluster_threshold,
+		}
+
+		var occ := occupied if layer.spacing >= 2.0 else ([] as Array[Vector2])
+		WorldPropScatterer.scatter_chunked(
+			props, _math, _rng, offset, world_size, water_level,
+			layer.layer_name, layer.assets, target, cfg, occ
+		)
 
 
 func _setup_standalone_environment(parent: Node3D) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42.0, 35.0, 0.0)
-	sun.light_energy = 1.3
+	sun.light_energy = 1.25
 	parent.add_child(sun)
 	var env := Environment.new()
 	var sky := Sky.new()

@@ -2,6 +2,126 @@
 
 [ext_resource type="Script" uid="uid://dhyaqd8e1c1sm" path="res://biome_settings.gd" id="1_biome"]
 [ext_resource type="Texture2D" uid="uid://5vf75iqvuq6w" path="res://assets/Soft Skies/skies/sky_day_cumulus_2048x1024.png" id="2_sky"]
+[ext_resource type="Script" path="res://biome_prop_layer.gd" id="3_layer"]
+
+[sub_resource type="Resource" id="Layer_Trees"]
+script = ExtResource("3_layer")
+layer_name = "Trees"
+assets = Array[String](["Tree.glb", "Tree-aVOxaHRPWe.glb", "Pine.glb", "Dead Tree.glb"])
+count = 340
+min_normal_y = 0.78
+min_scale = 0.85
+max_scale = 1.45
+y_sink = 0.18
+slope_align = 0.08
+spacing = 2.8
+clear_radius = 6.0
+cluster_frequency = 0.022
+cluster_threshold = -0.05
+seed_offset = 505
+collision_type = "tree"
+cast_shadows = true
+visibility_end = 150.0
+
+[sub_resource type="Resource" id="Layer_Rocks"]
+script = ExtResource("3_layer")
+layer_name = "Rocks"
+assets = Array[String](["Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Round Small.glb", "Rock Path Round Wide.glb"])
+count = 75
+min_normal_y = 0.55
+min_scale = 0.75
+max_scale = 1.55
+y_sink = 0.15
+slope_align = 0.45
+spacing = 2.5
+clear_radius = 6.0
+collision_type = "rock"
+cast_shadows = true
+visibility_end = 120.0
+
+[sub_resource type="Resource" id="Layer_Bushes"]
+script = ExtResource("3_layer")
+layer_name = "Bushes"
+assets = Array[String](["Fern.glb", "Plant.glb", "Plant Big.glb"])
+count = 360
+min_normal_y = 0.74
+min_scale = 0.85
+max_scale = 1.45
+y_sink = 0.08
+slope_align = 0.25
+spacing = 0.8
+cluster_frequency = 0.022
+cluster_threshold = -0.10
+seed_offset = 505
+visibility_end = 85.0
+
+[sub_resource type="Resource" id="Layer_SmallBushes"]
+script = ExtResource("3_layer")
+layer_name = "SmallBushes"
+assets = Array[String](["Bush with Flowers.glb", "Grass.glb", "Tall Grass.glb", "Fern.glb"])
+count = 1100
+min_normal_y = 0.74
+min_scale = 0.30
+max_scale = 0.55
+y_sink = 0.05
+slope_align = 0.35
+cluster_frequency = 0.025
+cluster_threshold = -0.15
+seed_offset = 777
+visibility_end = 70.0
+
+[sub_resource type="Resource" id="Layer_Pebbles"]
+script = ExtResource("3_layer")
+layer_name = "Pebbles"
+assets = Array[String](["Pebble Round.glb", "Pebble Square.glb", "Pebble Round-icVsN3lmVy.glb", "Pebble Square-2YtLzwgsWp.glb"])
+count = 280
+min_normal_y = 0.65
+min_scale = 0.55
+max_scale = 1.15
+y_sink = 0.04
+slope_align = 0.55
+visibility_end = 50.0
+
+[sub_resource type="Resource" id="Layer_GroundCover"]
+script = ExtResource("3_layer")
+layer_name = "GroundCover"
+assets = Array[String](["Clover.glb", "Flower Group.glb", "Flower Single.glb", "Grass.glb", "Tall Grass.glb", "Mushroom.glb"])
+count = 480
+min_normal_y = 0.70
+min_scale = 0.24
+max_scale = 0.44
+y_sink = 0.03
+slope_align = 0.55
+visibility_end = 55.0
+
+[sub_resource type="Resource" id="Layer_RiverRocks"]
+script = ExtResource("3_layer")
+layer_name = "RiverbankRocks"
+assets = Array[String](["Rock Path Round Small.glb", "Rock Path Round Wide.glb", "Rock Medium.glb", "Pebble Round.glb"])
+count = 45
+min_normal_y = 0.60
+min_scale = 0.80
+max_scale = 1.45
+y_sink = 0.14
+slope_align = 0.45
+above_water_offset = 0.10
+min_river_mask = 0.06
+collision_type = "rock"
+visibility_end = 110.0
+
+[sub_resource type="Resource" id="Layer_RiverPlants"]
+script = ExtResource("3_layer")
+layer_name = "RiverbankPlants"
+assets = Array[String](["Fern.glb", "Tall Grass.glb", "Grass Wispy.glb", "Plant Big.glb"])
+count = 70
+min_normal_y = 0.68
+min_scale = 0.80
+max_scale = 1.40
+y_sink = 0.05
+slope_align = 0.35
+above_water_offset = 0.15
+min_river_mask = 0.06
+visibility_end = 85.0
 
 [resource]
 script = ExtResource("1_biome")
@@ -17,3 +137,6 @@ sun_color = Color(0.93, 1, 0.88, 1)
 sun_energy = 1.15
 ambient_color = Color(0.46, 0.64, 0.5, 1)
 ambient_energy = 0.52
+terrain_roughness = 0.95
+seed_offset = 0
+prop_layers = Array[ExtResource("3_layer")]([SubResource("Layer_Trees"), SubResource("Layer_Rocks"), SubResource("Layer_Bushes"), SubResource("Layer_SmallBushes"), SubResource("Layer_Pebbles"), SubResource("Layer_GroundCover"), SubResource("Layer_RiverRocks"), SubResource("Layer_RiverPlants")])

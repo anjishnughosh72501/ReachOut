@@ -25,3 +25,8 @@ extends Resource
 @export_group("Weather Particles")
 @export_range(0.0, 1.0) var snow_intensity: float = 0.0
 @export_range(0.0, 1.0) var sand_intensity: float = 0.0
+
+@export_group("Vegetation & Props")
+@export var terrain_roughness: float = 0.94
+@export var seed_offset: int = 1000
+@export var prop_layers: Array[BiomePropLayer] = []

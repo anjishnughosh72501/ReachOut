@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cnorvnr5sdlkm"]
 
-[ext_resource type="Script" uid="uid://mv2i5n1m5ju5" path="res://forest_world.gd" id="1_6fujf"]
+[ext_resource type="Script" path="res://biome_terrain_chunk.gd" id="1_6fujf"]
+[ext_resource type="Resource" uid="uid://bonieemdeca6b" path="res://biomes/forest_biome.tres" id="2_fbiome"]
 
 [node name="ForestWorld" type="Node3D" unique_id=992208628]
 script = ExtResource("1_6fujf")
+biome_settings = ExtResource("2_fbiome")
+create_environment = true
