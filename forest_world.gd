@@ -298,11 +298,13 @@ func _create_terrain(parent: Node3D) -> void:
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
+	var map_data := PackedFloat32Array()
 	var river_masks := PackedFloat32Array()
 	verts.resize(vertex_count)
 	normals.resize(vertex_count)
 	uvs.resize(vertex_count)
 	colors.resize(vertex_count)
+	map_data.resize(vertex_count)
 	river_masks.resize(vertex_count)
 
 	var inv_2step := 2.0 * step
@@ -328,6 +330,7 @@ func _create_terrain(parent: Node3D) -> void:
 			verts[idx] = Vector3(lx, y, lz)
 			normals[idx] = n
 			uvs[idx] = Vector2(float(ix) / float(res), float(iz) / float(res))
+			map_data[idx] = y
 			river_masks[idx] = data["river_mask"]
 			colors[idx] = _math.get_vertex_color(data, n)
 			idx += 1
@@ -371,8 +374,13 @@ func _create_terrain(parent: Node3D) -> void:
 	mesh_instance.material_override = WorldBiomeMath.build_shared_terrain_material(world_seed, 0.95)
 	static_body.add_child(mesh_instance)
 
+	var shape := HeightMapShape3D.new()
+	shape.map_width = res + 1
+	shape.map_depth = res + 1
+	shape.map_data = map_data
 	var col := CollisionShape3D.new()
-	col.shape = mesh.create_trimesh_shape()
+	col.shape = shape
+	col.scale = Vector3(step, 1.0, step)
 	static_body.add_child(col)
 
 	if not water_indices.is_empty():

@@ -72,7 +72,7 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 	var dz := (wz + warp_z) - border_z
 
 	# Smooth biome blend weights across the 2x2 seams
-	var blend_half := 58.0
+	var blend_half := 68.0
 	var east := smoothstep(-blend_half, blend_half, dx)
 	var north := 1.0 - smoothstep(-blend_half, blend_half, dz)
 
@@ -201,11 +201,15 @@ func get_vertex_color(data: Dictionary, normal: Vector3) -> Color:
 	var wp: float = data["w_plains"]
 	var col: Color = c_forest * wf + c_snow * ws + c_desert * wd + c_plains * wp
 
+	# Subtle macro color variation so wide flat areas feel organic
+	var macro := clampf(0.94 + (_forest_noise.get_noise_2d(normal.x * 40.0 + y, normal.z * 40.0) * 0.08), 0.86, 1.08)
+	col *= macro
+
 	# Rocky mountain border coloration (granite cliffs + snow-dusted peaks)
 	var m_mask: float = data["mountain_mask"]
 	if m_mask > 0.01:
 		var rock_base := Color(0.27, 0.27, 0.30).lerp(Color(0.42, 0.41, 0.43), clampf(normal.y, 0.0, 1.0))
-		var snow_cap := smoothstep(20.0, 30.0, y) * smoothstep(0.65, 0.90, normal.y)
+		var snow_cap := smoothstep(14.0, 24.0, y) * smoothstep(0.65, 0.90, normal.y)
 		var m_col := rock_base.lerp(Color(0.92, 0.95, 0.99), snow_cap)
 		col = col.lerp(m_col, clampf(m_mask * 1.25 + slope * m_mask, 0.0, 1.0))
 
