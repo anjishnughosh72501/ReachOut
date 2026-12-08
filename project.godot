@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+run/main_run_args="--print-fps at 1280×720"
+
 [input]
 
 move_forward={
@@ -64,6 +68,6 @@ crouch={
 
 [rendering]
 
-renderer/rendering_method="mobile"
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"
 scaling_3d/scale=0.75

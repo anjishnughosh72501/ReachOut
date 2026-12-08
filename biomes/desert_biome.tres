@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dhyaqd8e1c1sm" path="res://biome_settings.gd" id="1_biome"]
 [ext_resource type="Texture2D" uid="uid://bjt5o6xuhorbb" path="res://assets/Soft Skies/skies/sky_sunset_warm_2048x1024.png" id="2_sky"]
-[ext_resource type="Script" path="res://biome_prop_layer.gd" id="3_layer"]
+[ext_resource type="Script" uid="uid://dmbv6vr4et2on" path="res://biome_prop_layer.gd" id="3_layer"]
 
 [sub_resource type="Resource" id="Layer_DeadTrees"]
 script = ExtResource("3_layer")
@@ -12,7 +12,7 @@ count = 32
 min_normal_y = 0.78
 min_scale = 0.85
 max_scale = 1.35
-y_sink = 0.20
+y_sink = 0.2
 slope_align = 0.08
 spacing = 6.0
 collision_type = "tree"
@@ -25,10 +25,9 @@ layer_name = "DesertRocks"
 assets = Array[String](["Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Square Wide.glb"])
 count = 120
 min_normal_y = 0.55
-min_scale = 0.80
-max_scale = 1.90
+max_scale = 1.9
 y_sink = 0.22
-slope_align = 0.40
+slope_align = 0.4
 spacing = 3.0
 collision_type = "rock"
 cast_shadows = true
@@ -39,11 +38,10 @@ script = ExtResource("3_layer")
 layer_name = "OasisPlants"
 assets = Array[String](["Grass Wispy.glb", "Plant.glb", "Bush.glb"])
 count = 75
-min_normal_y = 0.70
-min_scale = 0.80
-max_scale = 1.40
+min_normal_y = 0.7
+max_scale = 1.4
 y_sink = 0.06
-slope_align = 0.30
+slope_align = 0.3
 above_water_offset = 0.15
 min_river_mask = 0.06
 visibility_end = 65.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dhyaqd8e1c1sm" path="res://biome_settings.gd" id="1_biome"]
 [ext_resource type="Texture2D" uid="uid://c4y8a2upnx4bs" path="res://assets/Soft Skies/skies/sky_day_clear_2048x1024.png" id="2_sky"]
-[ext_resource type="Script" path="res://biome_prop_layer.gd" id="3_layer"]
+[ext_resource type="Script" uid="uid://dmbv6vr4et2on" path="res://biome_prop_layer.gd" id="3_layer"]
 
 [sub_resource type="Resource" id="Layer_PlainsTrees"]
 script = ExtResource("3_layer")
@@ -10,7 +10,7 @@ layer_name = "PlainsTrees"
 assets = Array[String](["Tree.glb", "Tree-aVOxaHRPWe.glb", "Tree-QVOop92WmG.glb"])
 count = 32
 min_normal_y = 0.84
-min_scale = 0.90
+min_scale = 0.9
 max_scale = 1.45
 y_sink = 0.18
 slope_align = 0.05
@@ -28,7 +28,7 @@ min_normal_y = 0.65
 min_scale = 0.75
 max_scale = 1.35
 y_sink = 0.12
-slope_align = 0.40
+slope_align = 0.4
 spacing = 3.0
 collision_type = "rock"
 cast_shadows = true
@@ -40,7 +40,7 @@ layer_name = "PlainsSmallBushes"
 assets = Array[String](["Bush with Flowers.glb", "Grass.glb", "Tall Grass.glb", "Clover.glb"])
 count = 1600
 min_normal_y = 0.76
-min_scale = 0.30
+min_scale = 0.3
 max_scale = 0.55
 y_sink = 0.05
 slope_align = 0.35
@@ -89,7 +89,7 @@ min_normal_y = 0.76
 min_scale = 0.22
 max_scale = 0.42
 y_sink = 0.03
-slope_align = 0.40
+slope_align = 0.4
 cluster_frequency = 0.032
 cluster_threshold = -0.05
 seed_offset = 3404
@@ -100,12 +100,12 @@ script = ExtResource("3_layer")
 layer_name = "PlainsRiverRocks"
 assets = Array[String](["Rock Path Round Small.glb", "Rock Path Round Wide.glb", "Rock Medium.glb", "Pebble Round.glb"])
 count = 40
-min_normal_y = 0.60
+min_normal_y = 0.6
 min_scale = 0.75
-max_scale = 1.40
+max_scale = 1.4
 y_sink = 0.12
 slope_align = 0.45
-above_water_offset = 0.10
+above_water_offset = 0.1
 min_river_mask = 0.06
 collision_type = "rock"
 visibility_end = 110.0
@@ -116,8 +116,7 @@ layer_name = "PlainsRiverPlants"
 assets = Array[String](["Tall Grass.glb", "Grass Wispy.glb", "Fern.glb", "Flower Group.glb"])
 count = 65
 min_normal_y = 0.68
-min_scale = 0.80
-max_scale = 1.40
+max_scale = 1.4
 y_sink = 0.05
 slope_align = 0.35
 above_water_offset = 0.15
