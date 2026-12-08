@@ -112,11 +112,70 @@ func _build_plains_start_hamlet(parent: Node3D) -> void:
 	_place_prefab(grp, PREFAB_DIR + "crate.tscn", c + smith_off + Vector2(-6.0, -4.5), 0.7)
 	_place_prefab(grp, PREFAB_DIR + "hay.tscn", c + stand_off + Vector2(-5.5, -3.5), 0.2)
 
+	# Medium-dense randomized medieval buildings across the Plains biome
+	_build_plains_settlement_outskirts(grp, c)
+
 	# Small decorative village garden by the Inn & House
 	_place_prefab(grp, PREFAB_DIR + "fence.tscn", c + Vector2(-2.0, -14.0), 0.0)
 	_place_prop(grp, NATURE_DIR + "Flower Group.glb", c + Vector2(-2.0, -12.0), 0.3, 0.55, false)
 	_place_prop(grp, NATURE_DIR + "Flower Group.glb", c + Vector2(0.5, -12.2), 1.4, 0.50, false)
 	_place_prefab(grp, PREFAB_DIR + "bench.tscn", c + Vector2(2.5, -11.5), -0.4)
+
+
+func _build_plains_settlement_outskirts(parent: Node3D, hamlet_center: Vector2) -> void:
+	var bldg_pool := [
+		"fantasy_house.tscn",
+		"fantasy_house_var1.tscn",
+		"fantasy_house_var2.tscn",
+		"fantasy_inn.tscn",
+		"blacksmith.tscn",
+		"fantasy_stable.tscn",
+		"fantasy_barracks.tscn",
+		"fantasy_sawmill.tscn",
+		"market_stand.tscn",
+		"mill.tscn",
+	]
+	var clutter_pool := ["barrel.tscn", "crate.tscn", "bench.tscn", "fence.tscn", "hay.tscn", "cart.tscn"]
+
+	var placed_pts: Array[Vector2] = [hamlet_center, WorldBiomeMath.SPAWN_POS]
+	var target_buildings := 30
+	var placed := 0
+	var tries := 0
+	var min_spacing_sq := 24.0 * 24.0
+
+	while placed < target_buildings and tries < 450:
+		tries += 1
+		var p := Vector2(_rng.randf_range(85.0, 560.0), _rng.randf_range(95.0, 560.0))
+		if p.distance_to(hamlet_center) < 48.0 or p.distance_to(WorldBiomeMath.SPAWN_POS) < 24.0:
+			continue
+		if _math.is_near_landmark_or_path(p.x, p.y, 6.5):
+			continue
+
+		var too_close := false
+		for o in placed_pts:
+			if p.distance_squared_to(o) < min_spacing_sq:
+				too_close = true
+				break
+		if too_close:
+			continue
+
+		var data := _math.sample(p.x, p.y)
+		if data["y"] < water_level + 1.2 or data["river_mask"] > 0.08 or data.get("dune_wall", 0.0) > 0.15:
+			continue
+		if _math.get_normal(p.x, p.y).y < 0.85:
+			continue
+
+		var b_file: String = bldg_pool[_rng.randi_range(0, bldg_pool.size() - 1)]
+		var rot_y := _rng.randf_range(0.0, TAU)
+		_place_prefab(parent, PREFAB_DIR + b_file, p, rot_y)
+
+		# Add 1-2 small village props beside each building
+		var c_file: String = clutter_pool[_rng.randi_range(0, clutter_pool.size() - 1)]
+		var side := Vector2(cos(rot_y), sin(rot_y)) * _rng.randf_range(6.5, 9.0)
+		_place_prefab(parent, PREFAB_DIR + c_file, p + side, _rng.randf_range(0.0, TAU))
+
+		placed_pts.append(p)
+		placed += 1
 
 
 func _build_riverlands(parent: Node3D) -> void:
@@ -276,8 +335,12 @@ func _build_caves(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	_build_single_cave(grp, Vector2(-360.0, 325.0), true)
-	_build_single_cave(grp, Vector2(-360.0, -325.0), false)
+	# Forest / Jungle mountain caves
+	_build_single_cave(grp, Vector2(-360.0, 322.0), true)
+	_build_single_cave(grp, Vector2(-150.0, 352.0), true)
+	# Snow mountain caves
+	_build_single_cave(grp, Vector2(-360.0, -322.0), false)
+	_build_single_cave(grp, Vector2(-150.0, -352.0), false)
 
 
 func _build_single_cave(parent: Node3D, center: Vector2, open_south: bool) -> void:
