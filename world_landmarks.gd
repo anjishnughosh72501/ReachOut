@@ -8,6 +8,8 @@ extends Node3D
 
 const VILLAGE_DIR := "res://assets/Medieval Village Pack-glb/"
 const NATURE_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
+const BLDG_SCALE := 2.25
+const PROP_SCALE := 2.0
 
 var _math: WorldBiomeMath
 var _rng := RandomNumberGenerator.new()
@@ -43,11 +45,11 @@ func _build_forest_landmark(parent: Node3D) -> void:
 	grp.name = "ForestGazeboClearing"
 	parent.add_child(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Gazebo.glb", c, 0.4, 1.15, true, Vector3(4.2, 4.0, 4.2))
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(5.5, 4.0), 0.0, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-4.8, 3.2), 0.8, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(4.8, -3.5), -2.3, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-6.0, -5.0), 0.3, 1.0, true, Vector3(1.8, 2.5, 1.8))
+	_place_prop(grp, VILLAGE_DIR + "Gazebo.glb", c, 0.4, BLDG_SCALE, true, Vector3(4.2, 4.0, 4.2))
+	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(8.0, 6.0), 0.0, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-7.0, 4.8), 0.8, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(7.0, -5.0), -2.3, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-8.5, -7.5), 0.3, PROP_SCALE, true, Vector3(1.8, 2.5, 1.8))
 
 
 func _build_plains_hamlet(parent: Node3D) -> void:
@@ -56,21 +58,21 @@ func _build_plains_hamlet(parent: Node3D) -> void:
 	grp.name = "PlainsRiversideHamlet"
 	parent.add_child(grp)
 
-	# Minimal 3-building riverside hamlet
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-9.0, -8.5), 0.4, 1.0, true, Vector3(7.0, 6.0, 6.0))
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(9.5, -6.5), -0.6, 1.0, true, Vector3(5.5, 5.0, 5.5))
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(8.0, 9.0), -2.3, 1.0, true, Vector3(6.0, 5.0, 5.5))
+	# Minimal 3-building riverside hamlet (scaled to match ProtoController height)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-14.0, -13.0), 0.4, BLDG_SCALE, true, Vector3(7.0, 6.0, 6.0))
+	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(15.0, -10.5), -0.6, BLDG_SCALE, true, Vector3(5.5, 5.0, 5.5))
+	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(13.0, 14.0), -2.3, BLDG_SCALE, true, Vector3(6.0, 5.0, 5.5))
 
 	# Village square centerpiece & props
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, 1.05, true, Vector3(1.8, 2.5, 1.8))
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-7.5, 6.0), 1.1, 1.0, true, Vector3(3.0, 2.5, 2.0))
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(3.5, 3.8), -0.9, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-3.2, -2.5), 0.5, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(5.2, 6.8), 0.4, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(6.0, 6.4), 0.9, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + Vector2(-11.5, 4.5), 0.2, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(-13.0, -1.5), 1.5, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(13.5, 1.5), 1.6, 1.0, false)
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, Vector3(1.8, 2.5, 1.8))
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-11.5, 9.5), 1.1, PROP_SCALE, true, Vector3(3.0, 2.5, 2.0))
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(5.5, 5.5), -0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-4.8, -3.8), 0.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(8.0, 10.5), 0.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(9.2, 9.8), 0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + Vector2(-16.5, 6.5), 0.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(-19.0, -2.5), 1.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(19.5, 2.5), 1.6, PROP_SCALE, false)
 
 
 func _build_desert_outpost(parent: Node3D) -> void:
@@ -79,11 +81,11 @@ func _build_desert_outpost(parent: Node3D) -> void:
 	grp.name = "DesertMillOutpost"
 	parent.add_child(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Mill.glb", c + Vector2(0.0, -4.0), -0.5, 1.05, true, Vector3(5.0, 8.0, 5.0))
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(-4.5, 4.5), 0.0, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(5.5, 4.0), 1.2, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Rocks.glb", c + Vector2(-7.0, -3.5), 0.7, 1.2, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(3.5, 2.5), 0.3, 1.0, false)
+	_place_prop(grp, VILLAGE_DIR + "Mill.glb", c + Vector2(0.0, -6.0), -0.5, BLDG_SCALE, true, Vector3(5.0, 8.0, 5.0))
+	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(-6.8, 6.8), 0.0, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(8.0, 6.0), 1.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Rocks.glb", c + Vector2(-10.5, -5.0), 0.7, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(5.2, 4.0), 0.3, PROP_SCALE, false)
 
 
 func _build_snow_lookout(parent: Node3D) -> void:
@@ -92,11 +94,11 @@ func _build_snow_lookout(parent: Node3D) -> void:
 	grp.name = "SnowBellLookout"
 	parent.add_child(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, 1.05, true, Vector3(4.0, 9.0, 4.0))
-	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(4.2, 3.8), 0.0, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-3.8, 3.0), 0.5, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-4.4, 2.2), 0.1, 1.0, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(5.5, -2.5), 0.8, 1.0, false)
+	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true, Vector3(4.0, 9.0, 4.0))
+	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(6.5, 5.8), 0.0, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-5.8, 4.5), 0.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-6.8, 3.2), 0.1, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(8.2, -3.8), 0.8, PROP_SCALE, false)
 
 
 func _place_prop(
