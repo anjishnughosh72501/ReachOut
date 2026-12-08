@@ -138,14 +138,14 @@ func _build_plains_settlement_outskirts(parent: Node3D, hamlet_center: Vector2) 
 	var clutter_pool := ["barrel.tscn", "crate.tscn", "bench.tscn", "fence.tscn", "hay.tscn", "cart.tscn"]
 
 	var placed_pts: Array[Vector2] = [hamlet_center, WorldBiomeMath.SPAWN_POS]
-	var target_buildings := 30
+	var target_buildings := 58
 	var placed := 0
 	var tries := 0
-	var min_spacing_sq := 24.0 * 24.0
+	var min_spacing_sq := 17.5 * 17.5
 
-	while placed < target_buildings and tries < 450:
+	while placed < target_buildings and tries < 900:
 		tries += 1
-		var p := Vector2(_rng.randf_range(85.0, 560.0), _rng.randf_range(95.0, 560.0))
+		var p := Vector2(_rng.randf_range(95.0, 480.0), _rng.randf_range(105.0, 480.0))
 		if p.distance_to(hamlet_center) < 48.0 or p.distance_to(WorldBiomeMath.SPAWN_POS) < 24.0:
 			continue
 		if _math.is_near_landmark_or_path(p.x, p.y, 6.5):
@@ -335,25 +335,24 @@ func _build_caves(parent: Node3D) -> void:
 	parent.add_child(grp)
 	_set_editor_owner(grp)
 
-	# Forest / Jungle mountain caves
-	_build_single_cave(grp, Vector2(-360.0, 322.0), true)
-	_build_single_cave(grp, Vector2(-150.0, 352.0), true)
-	# Snow mountain caves
-	_build_single_cave(grp, Vector2(-360.0, -322.0), false)
-	_build_single_cave(grp, Vector2(-150.0, -352.0), false)
+	# Forest / Jungle mountain caves & inner valleys
+	_build_single_cave(grp, Vector2(-360.0, 322.0), Vector2(-360.0, 360.0), true)
+	_build_single_cave(grp, Vector2(-150.0, 352.0), Vector2(-150.0, 390.0), true)
+	# Snow mountain caves & inner valleys
+	_build_single_cave(grp, Vector2(-360.0, -322.0), Vector2(-360.0, -360.0), false)
+	_build_single_cave(grp, Vector2(-150.0, -352.0), Vector2(-150.0, -390.0), false)
 
 
-func _build_single_cave(parent: Node3D, center: Vector2, open_south: bool) -> void:
+func _build_single_cave(parent: Node3D, center: Vector2, inner_valley: Vector2, open_south: bool) -> void:
 	var dir_z := -1.0 if open_south else 1.0
 	var floor_y := _math.get_height(center.x, center.y)
-	# Frame cave sides and overhead arch with large Rock Medium boulders
+	# Frame cave tunnel sides and overhead arch with large Rock Medium boulders
 	var rock_spots := [
 		{"off": Vector2(-5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 0.4},
 		{"off": Vector2(5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 2.1},
 		{"off": Vector2(-4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 1.2},
 		{"off": Vector2(4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 0.8},
-		{"off": Vector2(0.0, dir_z * 7.5), "h": 0.0, "sc": 6.5, "rot": 1.6},
-		# Overhead rock roof arch
+		# Overhead rock roof arch (open at the far end so player walks into the inner valley)
 		{"off": Vector2(0.0, dir_z * 1.5), "h": 5.2, "sc": 6.8, "rot": 0.5},
 		{"off": Vector2(0.0, dir_z * 5.0), "h": 5.5, "sc": 6.4, "rot": 2.4},
 	]
@@ -364,6 +363,11 @@ func _build_single_cave(parent: Node3D, center: Vector2, open_south: bool) -> vo
 	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", center + Vector2(0.0, dir_z * 2.5), 0.0)
 	_place_prefab(parent, PREFAB_DIR + "crate.tscn", center + Vector2(-2.5, dir_z * 3.5), 0.5)
 	_place_prefab(parent, PREFAB_DIR + "barrel.tscn", center + Vector2(2.6, dir_z * 3.2), 1.1)
+
+	# Inner mountain valley campsite reward inside the crater
+	_place_prefab(parent, PREFAB_DIR + "well.tscn", inner_valley, 0.3)
+	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", inner_valley + Vector2(5.0, 4.0), 0.0)
+	_place_prefab(parent, PREFAB_DIR + "bench.tscn", inner_valley + Vector2(-4.5, 3.5), 0.8)
 
 
 func _place_prefab(parent: Node3D, path: String, pos_2d: Vector2, rot_y: float) -> void:

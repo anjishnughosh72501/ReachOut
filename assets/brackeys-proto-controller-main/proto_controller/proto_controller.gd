@@ -42,6 +42,8 @@ var standing_head_height: float
 var standing_collider_height: float
 
 func _ready() -> void:
+	floor_max_angle = deg_to_rad(52.0)
+	floor_snap_length = 0.35
 	standing_head_height = head.position.y
 	standing_collider_height = (collider.shape as CapsuleShape3D).height
 	check_input_mappings()
