@@ -59,6 +59,7 @@ func _generate_landmarks() -> void:
 	_build_goal_city(root)
 	_build_waypoints(root)
 	_build_secondary_and_secret_discoveries(root)
+	_build_caves(root)
 	_build_distant_mountain_ring(root)
 	_build_connecting_paths(root)
 
@@ -83,6 +84,18 @@ func _build_plains_start_hamlet(parent: Node3D) -> void:
 	_place_prefab(grp, PREFAB_DIR + "fantasy_inn.tscn", c + inn_off, atan2(-inn_off.x, -inn_off.y))
 	_place_prefab(grp, PREFAB_DIR + "fantasy_house.tscn", c + house_off, atan2(-house_off.x, -house_off.y))
 	_place_prefab(grp, PREFAB_DIR + "blacksmith.tscn", c + smith_off, atan2(-smith_off.x, -smith_off.y))
+
+	# Additional Plains village buildings (all with standardized trimesh collision)
+	var stable_off := Vector2(-28.0, 4.0)
+	var barracks_off := Vector2(2.0, -28.0)
+	var sawmill_off := Vector2(-26.0, 22.0)
+	var house1_off := Vector2(28.0, 4.0)
+	var house2_off := Vector2(-2.0, 28.0)
+	_place_prefab(grp, PREFAB_DIR + "fantasy_stable.tscn", c + stable_off, atan2(-stable_off.x, -stable_off.y))
+	_place_prefab(grp, PREFAB_DIR + "fantasy_barracks.tscn", c + barracks_off, atan2(-barracks_off.x, -barracks_off.y))
+	_place_prefab(grp, PREFAB_DIR + "fantasy_sawmill.tscn", c + sawmill_off, atan2(-sawmill_off.x, -sawmill_off.y))
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house_var1.tscn", c + house1_off, atan2(-house1_off.x, -house1_off.y))
+	_place_prefab(grp, PREFAB_DIR + "fantasy_house_var2.tscn", c + house2_off, atan2(-house2_off.x, -house2_off.y))
 
 	_place_prefab(grp, PREFAB_DIR + "well.tscn", c, 0.2)
 	_place_prefab(grp, PREFAB_DIR + "market_stand.tscn", c + stand_off, atan2(-stand_off.x, -stand_off.y))
@@ -255,6 +268,39 @@ func _build_secondary_and_secret_discoveries(parent: Node3D) -> void:
 	_place_prefab(grp, PREFAB_DIR + "gazebo.tscn", Vector2(-420.0, 380.0), 0.9)
 	_place_prefab(grp, PREFAB_DIR + "bench.tscn", Vector2(-414.0, 384.0), -0.6)
 	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", Vector2(-425.0, 376.0), 0.0)
+
+
+func _build_caves(parent: Node3D) -> void:
+	var grp := Node3D.new()
+	grp.name = "MountainCaves"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	_build_single_cave(grp, Vector2(-360.0, 325.0), true)
+	_build_single_cave(grp, Vector2(-360.0, -325.0), false)
+
+
+func _build_single_cave(parent: Node3D, center: Vector2, open_south: bool) -> void:
+	var dir_z := -1.0 if open_south else 1.0
+	var floor_y := _math.get_height(center.x, center.y)
+	# Frame cave sides and overhead arch with large Rock Medium boulders
+	var rock_spots := [
+		{"off": Vector2(-5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 0.4},
+		{"off": Vector2(5.5, 0.0), "h": 0.0, "sc": 5.5, "rot": 2.1},
+		{"off": Vector2(-4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 1.2},
+		{"off": Vector2(4.5, dir_z * 5.0), "h": 0.0, "sc": 5.8, "rot": 0.8},
+		{"off": Vector2(0.0, dir_z * 7.5), "h": 0.0, "sc": 6.5, "rot": 1.6},
+		# Overhead rock roof arch
+		{"off": Vector2(0.0, dir_z * 1.5), "h": 5.2, "sc": 6.8, "rot": 0.5},
+		{"off": Vector2(0.0, dir_z * 5.0), "h": 5.5, "sc": 6.4, "rot": 2.4},
+	]
+	for rs in rock_spots:
+		var p: Vector2 = center + rs["off"]
+		_place_prop(parent, NATURE_DIR + "Rock Medium.glb", p, rs["rot"], rs["sc"], true, floor_y + rs["h"] - _math.get_height(p.x, p.y))
+
+	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", center + Vector2(0.0, dir_z * 2.5), 0.0)
+	_place_prefab(parent, PREFAB_DIR + "crate.tscn", center + Vector2(-2.5, dir_z * 3.5), 0.5)
+	_place_prefab(parent, PREFAB_DIR + "barrel.tscn", center + Vector2(2.6, dir_z * 3.2), 1.1)
 
 
 func _place_prefab(parent: Node3D, path: String, pos_2d: Vector2, rot_y: float) -> void:

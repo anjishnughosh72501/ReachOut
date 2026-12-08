@@ -10,7 +10,7 @@ const LANDMARK_DESERT_CANYON := Vector2(40.0, -290.0)
 const LANDMARK_GOAL_CITY := Vector2(360.0, -360.0)
 
 const LANDMARK_PADS: Array[Dictionary] = [
-	{"pos": LANDMARK_PLAINS, "flat_r": 26.0, "blend_r": 44.0},
+	{"pos": LANDMARK_PLAINS, "flat_r": 38.0, "blend_r": 56.0},
 	{"pos": LANDMARK_FOREST_VALLEY, "flat_r": 14.0, "blend_r": 28.0},
 	{"pos": LANDMARK_SNOW_PASS, "flat_r": 14.0, "blend_r": 28.0},
 	{"pos": LANDMARK_DESERT_CANYON, "flat_r": 16.0, "blend_r": 30.0},
@@ -146,10 +146,27 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 	var dune_crest := 1.0 - absf(dune_sample)
 	var h_desert := 1.0 + pow(dune_crest, 1.35) * 8.5 + detail * 0.5
 
-	# 4. Plains / Old Village & Riverlands: rolling grassy hills
-	var h_plains := -0.4 + _plains_noise.get_noise_2d(wx, wz) * 4.2 + detail * 0.5
+	# 4. Plains / Old Village & Riverlands: sweeping rolling grassy hills
+	var h_plains := -0.4 + _plains_noise.get_noise_2d(wx, wz) * 8.5 + detail * 0.65
 
 	var h := h_forest * w_forest + h_snow * w_snow + h_desert * w_desert + h_plains * w_plains
+
+	# --- Interior Mountains & Caves in Jungle (Forest) & Snow ---
+	var wp_raw := Vector2(wx, wz)
+	var interior_m := 0.0
+	for m_peak in [Vector2(-360.0, 360.0), Vector2(-150.0, 390.0), Vector2(-360.0, -360.0), Vector2(-150.0, -390.0)]:
+		var dm := wp_raw.distance_to(m_peak)
+		interior_m = maxf(interior_m, 1.0 - smoothstep(18.0, 75.0, dm))
+	if interior_m > 0.001:
+		var m_ridge := 1.0 - absf(_mountain_noise.get_noise_2d(wx * 1.1, wz * 1.1))
+		h += smoothstep(0.0, 1.0, interior_m) * (16.0 + pow(m_ridge, 1.2) * 18.0)
+
+	# Carve sunken cave hollows into the Jungle & Snow mountainsides
+	for cave_pos in [Vector2(-360.0, 325.0), Vector2(-360.0, -325.0)]:
+		var dc := wp_raw.distance_to(cave_pos)
+		if dc < 24.0:
+			var cave_cut := 1.0 - smoothstep(8.0, 24.0, dc)
+			h -= cave_cut * 9.5
 
 	# --- Sand Dune Mountains between Plains (z>0) and Desert (z<0) ---
 	# Guides player to rotate: Plains -> Forest -> Snow -> Desert -> Goal City
@@ -188,7 +205,7 @@ func _sample_raw(wx: float, wz: float) -> Dictionary:
 		"w_snow": w_snow,
 		"w_desert": w_desert,
 		"w_plains": w_plains,
-		"mountain_mask": mountain_mask,
+		"mountain_mask": maxf(mountain_mask, interior_m * 0.85),
 		"dune_wall": dune_wall,
 		"river_mask": river_mask,
 	}
@@ -275,11 +292,12 @@ func is_near_landmark_or_path(wx: float, wz: float, path_half_width: float = 4.5
 		var flat_r: float = pad["flat_r"]
 		if wp.distance_to(pad["pos"]) < flat_r + 2.5:
 			return true
-	# Keep bridges, route waypoints, and secret/secondary discoveries clear
+	# Keep bridges, route waypoints, caves, and secret/secondary discoveries clear
 	for extra_pos in [
 		Vector2(0.0, 245.0), Vector2(110.0, -310.0), Vector2(-260.0, -10.0),
 		Vector2(-110.0, -275.0), Vector2(200.0, -325.0),
 		Vector2(15.0, 45.0), Vector2(-420.0, -120.0), Vector2(265.0, 10.0), Vector2(-420.0, 380.0),
+		Vector2(-360.0, 325.0), Vector2(-360.0, -325.0),
 	]:
 		if wp.distance_to(extra_pos) < 9.5:
 			return true
