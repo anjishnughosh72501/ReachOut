@@ -60,6 +60,7 @@ func _generate_landmarks() -> void:
 	_build_waypoints(root)
 	_build_secondary_and_secret_discoveries(root)
 	_build_caves(root)
+	_build_environmental_storytelling(root)
 	_build_distant_mountain_ring(root)
 	_build_connecting_paths(root)
 
@@ -368,6 +369,76 @@ func _build_single_cave(parent: Node3D, center: Vector2, inner_valley: Vector2, 
 	_place_prefab(parent, PREFAB_DIR + "well.tscn", inner_valley, 0.3)
 	_place_prefab(parent, PREFAB_DIR + "bonfire.tscn", inner_valley + Vector2(5.0, 4.0), 0.0)
 	_place_prefab(parent, PREFAB_DIR + "bench.tscn", inner_valley + Vector2(-4.5, 3.5), 0.8)
+
+
+func _build_environmental_storytelling(parent: Node3D) -> void:
+	var grp := Node3D.new()
+	grp.name = "EnvironmentalStorytelling"
+	parent.add_child(grp)
+	_set_editor_owner(grp)
+
+	# 1. Abandoned Traveler's Camp at the Whispering Woods edge
+	var camp := Vector2(-125.0, 195.0)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", camp, 0.0)
+	_place_prefab(grp, PREFAB_DIR + "cart.tscn", camp + Vector2(5.5, -3.0), 2.1)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", camp + Vector2(-3.2, 2.4), 0.7)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", camp + Vector2(-4.4, 1.5), 1.4)
+	_place_prefab(grp, PREFAB_DIR + "bench.tscn", camp + Vector2(2.5, 4.0), -0.9)
+
+	# 2. Riverlands Small Ruins & Waterfall Feature
+	var falls := Vector2(6.0, 130.0)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", falls + Vector2(-5.0, 0.0), 0.4)
+	_place_prefab(grp, PREFAB_DIR + "well.tscn", falls + Vector2(9.0, 4.0), 0.9)
+	_place_prefab(grp, PREFAB_DIR + "fence.tscn", falls + Vector2(12.0, -2.0), 1.3)
+	_build_waterfall_feature(grp, falls)
+
+	# 3. Highland Frontier Isolated Watch-Ruins
+	var ruins := Vector2(-165.0, -195.0)
+	_place_prefab(grp, PREFAB_DIR + "gazebo.tscn", ruins, 1.1)
+	_place_prefab(grp, PREFAB_DIR + "bonfire.tscn", ruins + Vector2(5.5, 4.5), 0.0)
+	_place_prefab(grp, PREFAB_DIR + "village_rocks.tscn", ruins + Vector2(-7.0, -5.5), 0.6)
+
+	# 4. Desert Caravan Wreckage
+	var wreck := Vector2(155.0, -245.0)
+	_place_prefab(grp, PREFAB_DIR + "cart.tscn", wreck, -1.8)
+	_place_prefab(grp, PREFAB_DIR + "barrel.tscn", wreck + Vector2(4.2, 2.5), 0.5)
+	_place_prefab(grp, PREFAB_DIR + "crate.tscn", wreck + Vector2(-3.8, 3.0), 1.2)
+	_place_prefab(grp, PREFAB_DIR + "hay.tscn", wreck + Vector2(2.0, -4.0), 0.4)
+
+
+func _build_waterfall_feature(parent: Node3D, pos_2d: Vector2) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w := 3.2
+	var h := 6.5
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(-w, h, -1.5))
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(Vector3(w, h, -1.5))
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(w * 1.15, 0.0, 1.2))
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(-w, h, -1.5))
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(w * 1.15, 0.0, 1.2))
+	st.set_normal(Vector3.FORWARD); st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(-w * 1.15, 0.0, 1.2))
+
+	var wf := MeshInstance3D.new()
+	wf.name = "RiverlandsWaterfall"
+	wf.mesh = st.commit()
+	wf.position = Vector3(pos_2d.x, water_level, pos_2d.y)
+	var shader := Shader.new()
+	shader.code = """
+	shader_type spatial;
+	render_mode blend_mix, cull_disabled;
+	void fragment() {
+		float foam = sin(UV.y * 18.0 - TIME * 5.5) * 0.5 + 0.5;
+		ALBEDO = mix(vec3(0.22, 0.78, 0.80), vec3(0.88, 0.96, 1.0), foam * 0.45);
+		ALPHA = 0.80;
+		ROUGHNESS = 0.1;
+	}
+	"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	wf.material_override = mat
+	wf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(wf)
+	_set_editor_owner(wf)
 
 
 func _place_prefab(parent: Node3D, path: String, pos_2d: Vector2, rot_y: float) -> void:
