@@ -253,6 +253,10 @@ func is_near_landmark_or_path(wx: float, wz: float, path_half_width: float = 4.5
 		var flat_r: float = pad["flat_r"]
 		if wp.distance_to(pad["pos"]) < flat_r + 2.5:
 			return true
+	# Keep bridges and route waypoints clear of random trees/rocks
+	for extra_pos in [Vector2(0.0, 245.0), Vector2(110.0, -310.0), Vector2(-260.0, -10.0), Vector2(-110.0, -275.0), Vector2(200.0, -325.0)]:
+		if wp.distance_to(extra_pos) < 9.0:
+			return true
 	return get_path_mask(wx, wz, path_half_width) > 0.12
 
 
