@@ -2,10 +2,30 @@
 class_name WorldBiomeMath
 extends RefCounted
 
+const LANDMARK_FOREST := Vector2(-35.0, -35.0)
+const LANDMARK_PLAINS := Vector2(215.0, 35.0)
+const LANDMARK_DESERT := Vector2(235.0, -210.0)
+const LANDMARK_SNOW := Vector2(-30.0, -245.0)
+
+const LANDMARK_PADS: Array[Dictionary] = [
+	{"pos": LANDMARK_FOREST, "flat_r": 12.0, "blend_r": 24.0},
+	{"pos": LANDMARK_PLAINS, "flat_r": 22.0, "blend_r": 36.0},
+	{"pos": LANDMARK_DESERT, "flat_r": 14.0, "blend_r": 26.0},
+	{"pos": LANDMARK_SNOW, "flat_r": 12.0, "blend_r": 24.0},
+]
+
+const PATH_LINKS: Array = [
+	[LANDMARK_FOREST, LANDMARK_PLAINS],
+	[LANDMARK_PLAINS, LANDMARK_DESERT],
+	[LANDMARK_DESERT, LANDMARK_SNOW],
+	[LANDMARK_SNOW, LANDMARK_FOREST],
+]
+
 var world_seed: int
 var world_size: float
 var water_level: float
 var origin_offset: float = 0.0
+var _pad_heights: Array[float] = []
 
 var _forest_noise := FastNoiseLite.new()
 var _detail_noise := FastNoiseLite.new()
@@ -59,6 +79,12 @@ func _init(p_seed: int = 42, p_world_size: float = 250.0, p_water_level: float =
 
 	# Anchor Forest center (0, 0) at Y = 0.0
 	origin_offset = _sample_raw(0.0, 0.0)["raw_y"]
+
+	_pad_heights.clear()
+	for pad in LANDMARK_PADS:
+		var p: Vector2 = pad["pos"]
+		var raw_y: float = _sample_raw(p.x, p.y)["raw_y"] - origin_offset
+		_pad_heights.append(maxf(raw_y, water_level + 1.2))
 
 
 func _sample_raw(wx: float, wz: float) -> Dictionary:
@@ -151,8 +177,52 @@ func sample(wx: float, wz: float) -> Dictionary:
 		var target_y := water_level + 1.15 - channel_depth
 		y = lerpf(y, target_y, bank_blend)
 
+	# Smoothly level terrain pads under landmarks & village
+	var wp := Vector2(wx, wz)
+	for i in range(LANDMARK_PADS.size()):
+		var pad: Dictionary = LANDMARK_PADS[i]
+		var dist := wp.distance_to(pad["pos"])
+		var blend_r: float = pad["blend_r"]
+		if dist < blend_r:
+			var flat_r: float = pad["flat_r"]
+			var k := 1.0 - smoothstep(flat_r, blend_r, dist)
+			y = lerpf(y, _pad_heights[i], k)
+
+	var path_mask := get_path_mask(wx, wz)
+	data["path_mask"] = path_mask
 	data["y"] = y
 	return data
+
+
+func get_path_mask(wx: float, wz: float, half_width: float = 3.2) -> float:
+	var pt := Vector2(wx, wz)
+	var best := 0.0
+	for link in PATH_LINKS:
+		var a: Vector2 = link[0]
+		var b: Vector2 = link[1]
+		var ab := b - a
+		var len_sq := ab.length_squared()
+		if len_sq < 1.0:
+			continue
+		var t := clampf((pt - a).dot(ab) / len_sq, 0.0, 1.0)
+		var proj := a + ab * t
+		var perp := Vector2(-ab.y, ab.x).normalized()
+		# Gentle organic curve that tapers to 0 at both landmark endpoints
+		var sway := sin(t * PI * 3.0) * 14.0 * sin(t * PI)
+		var dist := pt.distance_to(proj + perp * sway)
+		var m := 1.0 - smoothstep(half_width * 0.45, half_width, dist)
+		if m > best:
+			best = m
+	return best
+
+
+func is_near_landmark_or_path(wx: float, wz: float, path_half_width: float = 4.2) -> bool:
+	var wp := Vector2(wx, wz)
+	for pad in LANDMARK_PADS:
+		var flat_r: float = pad["flat_r"]
+		if wp.distance_to(pad["pos"]) < flat_r + 2.5:
+			return true
+	return get_path_mask(wx, wz, path_half_width) > 0.12
 
 
 func get_height(wx: float, wz: float) -> float:
@@ -220,6 +290,12 @@ func get_vertex_color(data: Dictionary, normal: Vector3) -> Color:
 		var bed_col := Color(0.16, 0.19, 0.16)
 		var wet := smoothstep(0.35, 0.85, r_mask)
 		col = col.lerp(shore_col.lerp(bed_col, wet), smoothstep(0.12, 0.65, r_mask))
+
+	# Packed-earth / stone path tinting (dry land)
+	var p_mask: float = data.get("path_mask", 0.0)
+	if p_mask > 0.01 and r_mask < 0.45:
+		var path_col := Color(0.46, 0.38, 0.28)
+		col = col.lerp(path_col, clampf(p_mask * 0.85, 0.0, 0.85))
 
 	return col
 

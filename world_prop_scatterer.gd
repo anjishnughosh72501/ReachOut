@@ -95,6 +95,9 @@ static func scatter_chunked(
 		if clear_radius > 0.0 and Vector2(wx, wz).length_squared() < clear_sq:
 			continue
 
+		if not cfg.get("ignore_paths", false) and math.is_near_landmark_or_path(wx, wz):
+			continue
+
 		if cluster_noise != null:
 			var n_val := cluster_noise.get_noise_2d(wx, wz)
 			if n_val < cluster_threshold and rng.randf() > 0.12:

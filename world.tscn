@@ -5,7 +5,69 @@
 [ext_resource type="Script" uid="uid://tykcnref1jpk" path="res://desert_world.gd" id="3_tlwt5"]
 [ext_resource type="Script" uid="uid://dur5bl6midss7" path="res://plains_world.gd" id="4_aqk2v"]
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://assets/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="5_036b0"]
-[ext_resource type="Script" path="res://world_atmosphere.gd" id="6_atm"]
+[ext_resource type="Script" uid="uid://vem32q0cb70g" path="res://world_atmosphere.gd" id="6_atm"]
+[ext_resource type="Texture2D" uid="uid://bjt5o6xuhorbb" path="res://assets/Soft Skies/skies/sky_sunset_warm_2048x1024.png" id="7_wse8f"]
+[ext_resource type="Texture2D" uid="uid://5vf75iqvuq6w" path="res://assets/Soft Skies/skies/sky_day_cumulus_2048x1024.png" id="8_ic0uy"]
+[ext_resource type="Texture2D" uid="uid://c4y8a2upnx4bs" path="res://assets/Soft Skies/skies/sky_day_clear_2048x1024.png" id="9_k3n1d"]
+[ext_resource type="Texture2D" uid="uid://dbn5lipc4gye2" path="res://assets/Soft Skies/skies/sky_overcast_grey_2048x1024.png" id="10_2o6r5"]
+[ext_resource type="Script" path="res://world_landmarks.gd" id="11_land"]
+
+[sub_resource type="Shader" id="Shader_70uel"]
+code = "
+	shader_type sky;
+
+	uniform sampler2D sky_forest : source_color, filter_linear, repeat_enable;
+	uniform sampler2D sky_snow : source_color, filter_linear, repeat_enable;
+	uniform sampler2D sky_desert : source_color, filter_linear, repeat_enable;
+	uniform sampler2D sky_plains : source_color, filter_linear, repeat_enable;
+
+	uniform float w_forest = 1.0;
+	uniform float w_snow = 0.0;
+	uniform float w_desert = 0.0;
+	uniform float w_plains = 0.0;
+	uniform float cloud_speed = 0.003;
+
+	void sky() {
+		vec3 dir = normalize(EYEDIR);
+		float u = atan(dir.x, -dir.z) / 6.28318530718 + 0.5 + TIME * cloud_speed;
+		float v = acos(clamp(dir.y, -1.0, 1.0)) / 3.14159265359;
+		vec2 uv = vec2(fract(u), clamp(v, 0.001, 0.999));
+
+		vec3 c_f = texture(sky_forest, uv).rgb;
+		vec3 c_s = texture(sky_snow, uv).rgb;
+		vec3 c_d = texture(sky_desert, uv).rgb;
+		vec3 c_p = texture(sky_plains, uv).rgb;
+
+		COLOR = c_f * w_forest + c_s * w_snow + c_d * w_desert + c_p * w_plains;
+	}
+	"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hiqwa"]
+shader = SubResource("Shader_70uel")
+shader_parameter/sky_forest = ExtResource("8_ic0uy")
+shader_parameter/sky_snow = ExtResource("10_2o6r5")
+shader_parameter/sky_desert = ExtResource("7_wse8f")
+shader_parameter/sky_plains = ExtResource("9_k3n1d")
+shader_parameter/w_forest = 0.32235774741824236
+shader_parameter/w_snow = 0.0
+shader_parameter/w_desert = 0.0
+shader_parameter/w_plains = 0.6776422525817576
+shader_parameter/cloud_speed = 0.003
+
+[sub_resource type="Sky" id="Sky_2u3nc"]
+sky_material = SubResource("ShaderMaterial_hiqwa")
+
+[sub_resource type="Environment" id="Environment_udxuc"]
+background_mode = 2
+sky = SubResource("Sky_2u3nc")
+ambient_light_source = 2
+ambient_light_color = Color(0.5277642, 0.66710573, 0.6761869, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.49289432
+fog_enabled = true
+fog_light_color = Color(0.6606585, 0.8038821, 0.84296346, 1)
+fog_density = 0.0023026017
+fog_sky_affect = 0.25
 
 [node name="World" type="Node3D" unique_id=1049028459]
 script = ExtResource("6_atm")
@@ -29,8 +91,14 @@ grass_count = 100
 [node name="ProtoController" parent="." unique_id=1547455696 instance=ExtResource("5_036b0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262.60953, 0.4485588, 0.60180086)
 
-[node name="SunLight" type="DirectionalLight3D" parent="."]
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=1771263158]
 transform = Transform3D(0.819152, -0.383022, 0.426466, 0, 0.743145, 0.669131, -0.573576, -0.54812, 0.608749, 0, 0, 0)
+light_color = Color(0.977435, 0.97967076, 0.88677645, 1)
+light_energy = 1.2855284
 shadow_enabled = true
 
-[node name="SharedWorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="SharedWorldEnvironment" type="WorldEnvironment" parent="." unique_id=1674973845]
+environment = SubResource("Environment_udxuc")
+
+[node name="LandmarksAndPaths" type="Node3D" parent="."]
+script = ExtResource("11_land")

@@ -53,6 +53,19 @@ func _ready() -> void:
 	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
 	_setup_atmosphere()
 	_apply_atmosphere_at(Vector3.ZERO, 1.0)
+	_ensure_landmarks()
+
+
+func _ensure_landmarks() -> void:
+	if get_node_or_null("LandmarksAndPaths") != null:
+		return
+	var land_script := load("res://world_landmarks.gd") as Script
+	if land_script == null:
+		return
+	var land := Node3D.new()
+	land.name = "LandmarksAndPaths"
+	land.set_script(land_script)
+	add_child(land)
 
 
 func _process(delta: float) -> void:
