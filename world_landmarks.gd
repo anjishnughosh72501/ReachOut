@@ -16,7 +16,8 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	_generate_landmarks()
+	if get_node_or_null("_GeneratedLandmarks") == null:
+		_generate_landmarks()
 
 
 func _generate_landmarks() -> void:
@@ -28,6 +29,7 @@ func _generate_landmarks() -> void:
 	var root := Node3D.new()
 	root.name = "_GeneratedLandmarks"
 	add_child(root)
+	_set_editor_owner(root)
 
 	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
 	_rng.seed = world_seed + 9090
@@ -39,17 +41,23 @@ func _generate_landmarks() -> void:
 	_build_connecting_paths(root)
 
 
+func _set_editor_owner(node: Node) -> void:
+	if Engine.is_editor_hint() and get_tree() != null and get_tree().edited_scene_root != null:
+		node.owner = get_tree().edited_scene_root
+
+
 func _build_forest_landmark(parent: Node3D) -> void:
 	var c := WorldBiomeMath.LANDMARK_FOREST
 	var grp := Node3D.new()
 	grp.name = "ForestGazeboClearing"
 	parent.add_child(grp)
+	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Gazebo.glb", c, 0.4, BLDG_SCALE, true, Vector3(4.2, 4.0, 4.2))
+	_place_prop(grp, VILLAGE_DIR + "Gazebo.glb", c, 0.4, BLDG_SCALE, true)
 	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(8.0, 6.0), 0.0, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-7.0, 4.8), 0.8, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(7.0, -5.0), -2.3, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-8.5, -7.5), 0.3, PROP_SCALE, true, Vector3(1.8, 2.5, 1.8))
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c + Vector2(-8.5, -7.5), 0.3, PROP_SCALE, true, 0.65)
 
 
 func _build_plains_hamlet(parent: Node3D) -> void:
@@ -57,6 +65,7 @@ func _build_plains_hamlet(parent: Node3D) -> void:
 	var grp := Node3D.new()
 	grp.name = "PlainsRiversideHamlet"
 	parent.add_child(grp)
+	_set_editor_owner(grp)
 
 	# Minimal 3-building riverside hamlet (scaled to match ProtoController height)
 	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-18.0, -16.0), 0.4, BLDG_SCALE, true)
@@ -64,9 +73,9 @@ func _build_plains_hamlet(parent: Node3D) -> void:
 	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(16.0, 17.0), -2.3, BLDG_SCALE, true)
 
 	# Village square centerpiece & props
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, 0.65)
 	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-13.5, 11.5), 1.1, PROP_SCALE, true)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false, 0.35)
 	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(9.5, 12.5), 0.4, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(11.0, 11.5), 0.9, PROP_SCALE, false)
@@ -80,10 +89,11 @@ func _build_desert_outpost(parent: Node3D) -> void:
 	var grp := Node3D.new()
 	grp.name = "DesertMillOutpost"
 	parent.add_child(grp)
+	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Mill.glb", c + Vector2(0.0, -6.0), -0.5, BLDG_SCALE, true, Vector3(5.0, 8.0, 5.0))
+	_place_prop(grp, VILLAGE_DIR + "Mill.glb", c + Vector2(0.0, -6.0), -0.5, BLDG_SCALE, true)
 	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(-6.8, 6.8), 0.0, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(8.0, 6.0), 1.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(8.0, 6.0), 1.2, PROP_SCALE, false, 0.35)
 	_place_prop(grp, VILLAGE_DIR + "Rocks.glb", c + Vector2(-10.5, -5.0), 0.7, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(5.2, 4.0), 0.3, PROP_SCALE, false)
 
@@ -93,8 +103,9 @@ func _build_snow_lookout(parent: Node3D) -> void:
 	var grp := Node3D.new()
 	grp.name = "SnowBellLookout"
 	parent.add_child(grp)
+	_set_editor_owner(grp)
 
-	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true, Vector3(4.0, 9.0, 4.0))
+	_place_prop(grp, VILLAGE_DIR + "Bell Tower.glb", c, 0.2, BLDG_SCALE, true)
 	_place_prop(grp, VILLAGE_DIR + "Bonfire.glb", c + Vector2(6.5, 5.8), 0.0, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(-5.8, 4.5), 0.5, PROP_SCALE, false)
 	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(-6.8, 3.2), 0.1, PROP_SCALE, false)
@@ -103,7 +114,7 @@ func _build_snow_lookout(parent: Node3D) -> void:
 
 func _place_prop(
 	parent: Node3D, path: String, pos_2d: Vector2, rot_y: float,
-	scale_val: float, add_collider: bool, _unused_box: Vector3 = Vector3.ZERO
+	scale_val: float, add_collider: bool, y_offset: float = -0.04
 ) -> void:
 	if not ResourceLoader.exists(path):
 		return
@@ -116,7 +127,7 @@ func _place_prop(
 		return
 
 	var prop := inst as Node3D
-	var y := _math.get_height(pos_2d.x, pos_2d.y) - 0.12
+	var y := _math.get_height(pos_2d.x, pos_2d.y) + y_offset
 	prop.position = Vector3(pos_2d.x, y, pos_2d.y)
 	prop.rotation = Vector3(0.0, rot_y, 0.0)
 	prop.scale = Vector3.ONE * scale_val
@@ -125,6 +136,7 @@ func _place_prop(
 		_add_exact_mesh_collision(prop)
 
 	parent.add_child(prop)
+	_set_editor_owner(prop)
 
 
 func _add_exact_mesh_collision(node: Node) -> void:
