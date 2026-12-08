@@ -195,11 +195,15 @@ func _update_weather_particles(pos: Vector3) -> void:
 	if _snow_particles != null:
 		_snow_particles.global_position = pos + Vector3(0.0, 8.0, 0.0)
 		_snow_particles.emitting = _cur_snow > 0.12
-		_snow_particles.amount_ratio = clampf(_cur_snow, 0.0, 1.0)
+		var snow_mat := (_snow_particles.mesh as QuadMesh).material as StandardMaterial3D
+		if snow_mat != null:
+			snow_mat.albedo_color.a = clampf(_cur_snow * 0.78, 0.0, 0.78)
 	if _sand_particles != null:
 		_sand_particles.global_position = pos + Vector3(-6.0, 2.5, -2.0)
 		_sand_particles.emitting = _cur_sand > 0.12
-		_sand_particles.amount_ratio = clampf(_cur_sand, 0.0, 1.0)
+		var sand_mat := (_sand_particles.mesh as QuadMesh).material as StandardMaterial3D
+		if sand_mat != null:
+			sand_mat.albedo_color.a = clampf(_cur_sand * 0.55, 0.0, 0.55)
 
 
 func _create_weather_particles(p_name: String, col: Color, vel: Vector3, size: float, count: int) -> CPUParticles3D:
