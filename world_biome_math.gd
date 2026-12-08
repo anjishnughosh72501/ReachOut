@@ -9,7 +9,7 @@ const LANDMARK_SNOW := Vector2(-30.0, -245.0)
 
 const LANDMARK_PADS: Array[Dictionary] = [
 	{"pos": LANDMARK_FOREST, "flat_r": 12.0, "blend_r": 24.0},
-	{"pos": LANDMARK_PLAINS, "flat_r": 22.0, "blend_r": 36.0},
+	{"pos": LANDMARK_PLAINS, "flat_r": 28.0, "blend_r": 42.0},
 	{"pos": LANDMARK_DESERT, "flat_r": 14.0, "blend_r": 26.0},
 	{"pos": LANDMARK_SNOW, "flat_r": 12.0, "blend_r": 24.0},
 ]

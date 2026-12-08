@@ -8,8 +8,8 @@ extends Node3D
 
 const VILLAGE_DIR := "res://assets/Medieval Village Pack-glb/"
 const NATURE_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
-const BLDG_SCALE := 2.25
-const PROP_SCALE := 2.0
+const BLDG_SCALE := 3.2
+const PROP_SCALE := 2.4
 
 var _math: WorldBiomeMath
 var _rng := RandomNumberGenerator.new()
@@ -59,20 +59,20 @@ func _build_plains_hamlet(parent: Node3D) -> void:
 	parent.add_child(grp)
 
 	# Minimal 3-building riverside hamlet (scaled to match ProtoController height)
-	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-14.0, -13.0), 0.4, BLDG_SCALE, true, Vector3(7.0, 6.0, 6.0))
-	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(15.0, -10.5), -0.6, BLDG_SCALE, true, Vector3(5.5, 5.0, 5.5))
-	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(13.0, 14.0), -2.3, BLDG_SCALE, true, Vector3(6.0, 5.0, 5.5))
+	_place_prop(grp, VILLAGE_DIR + "Fantasy Inn.glb", c + Vector2(-18.0, -16.0), 0.4, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Fantasy House.glb", c + Vector2(18.0, -13.0), -0.6, BLDG_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Blacksmith.glb", c + Vector2(16.0, 17.0), -2.3, BLDG_SCALE, true)
 
 	# Village square centerpiece & props
-	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true, Vector3(1.8, 2.5, 1.8))
-	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-11.5, 9.5), 1.1, PROP_SCALE, true, Vector3(3.0, 2.5, 2.0))
-	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(5.5, 5.5), -0.9, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-4.8, -3.8), 0.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(8.0, 10.5), 0.4, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(9.2, 9.8), 0.9, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + Vector2(-16.5, 6.5), 0.2, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(-19.0, -2.5), 1.5, PROP_SCALE, false)
-	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(19.5, 2.5), 1.6, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Well.glb", c, 0.2, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Market Stand.glb", c + Vector2(-13.5, 11.5), 1.1, PROP_SCALE, true)
+	_place_prop(grp, VILLAGE_DIR + "Cart.glb", c + Vector2(6.5, 6.5), -0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Bench.glb", c + Vector2(-5.5, -4.5), 0.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Barrel.glb", c + Vector2(9.5, 12.5), 0.4, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Crate.glb", c + Vector2(11.0, 11.5), 0.9, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Hay.glb", c + Vector2(-20.0, 8.0), 0.2, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(-23.0, -3.0), 1.5, PROP_SCALE, false)
+	_place_prop(grp, VILLAGE_DIR + "Fence.glb", c + Vector2(23.0, 3.0), 1.6, PROP_SCALE, false)
 
 
 func _build_desert_outpost(parent: Node3D) -> void:
@@ -103,7 +103,7 @@ func _build_snow_lookout(parent: Node3D) -> void:
 
 func _place_prop(
 	parent: Node3D, path: String, pos_2d: Vector2, rot_y: float,
-	scale_val: float, add_collider: bool, box_size: Vector3 = Vector3(3.0, 3.0, 3.0)
+	scale_val: float, add_collider: bool, _unused_box: Vector3 = Vector3.ZERO
 ) -> void:
 	if not ResourceLoader.exists(path):
 		return
@@ -122,16 +122,16 @@ func _place_prop(
 	prop.scale = Vector3.ONE * scale_val
 
 	if add_collider:
-		var body := StaticBody3D.new()
-		var col_shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = box_size
-		col_shape.shape = box
-		col_shape.position = Vector3(0.0, box_size.y * 0.5, 0.0)
-		body.add_child(col_shape)
-		prop.add_child(body)
+		_add_exact_mesh_collision(prop)
 
 	parent.add_child(prop)
+
+
+func _add_exact_mesh_collision(node: Node) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).create_trimesh_collision()
+	for child in node.get_children():
+		_add_exact_mesh_collision(child)
 
 
 func _build_connecting_paths(parent: Node3D) -> void:
