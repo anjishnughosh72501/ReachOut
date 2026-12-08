@@ -5,6 +5,7 @@ extends Resource
 @export var biome_name: String = "Biome"
 
 @export_group("Sky & Clouds")
+@export var sky_panorama: Texture2D
 @export var sky_top_color: Color = Color(0.28, 0.50, 0.76)
 @export var sky_horizon_color: Color = Color(0.68, 0.79, 0.76)
 @export var sky_ground_color: Color = Color(0.18, 0.24, 0.16)

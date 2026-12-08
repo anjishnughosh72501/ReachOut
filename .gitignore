@@ -6,3 +6,10 @@
 # Unused asset packs (keep only used assets in git)
 assets/Medieval Village Pack-glb/
 assets/Office Pack-glb/
+assets/Soft Skies/skies/*4096x2048*
+assets/Soft Skies/skies/sky_aurora_night*
+assets/Soft Skies/skies/sky_dawn_pastel*
+assets/Soft Skies/skies/sky_night_*
+assets/Soft Skies/skies/sky_storm_dusk*
+assets/Soft Skies/skies/sky_sunset_pink*
+assets/Soft Skies/skies/sky_twilight_blue*

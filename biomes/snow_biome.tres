@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="BiomeSettings" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BiomeSettings" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://biome_settings.gd" id="1_biome"]
+[ext_resource type="Texture2D" path="res://assets/Soft Skies/skies/sky_overcast_grey_2048x1024.png" id="2_sky"]
 
 [resource]
 script = ExtResource("1_biome")
 biome_name = "Snow"
+sky_panorama = ExtResource("2_sky")
 sky_top_color = Color(0.46, 0.56, 0.68, 1)
 sky_horizon_color = Color(0.82, 0.87, 0.93, 1)
 sky_ground_color = Color(0.70, 0.76, 0.84, 1)

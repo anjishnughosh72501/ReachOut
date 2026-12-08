@@ -28,3 +28,9 @@ grass_count = 100
 
 [node name="ProtoController" parent="." unique_id=1547455696 instance=ExtResource("5_036b0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262.60953, 0.4485588, 0.60180086)
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.383022, 0.426466, 0, 0.743145, 0.669131, -0.573576, -0.54812, 0.608749, 0, 0, 0)
+shadow_enabled = true
+
+[node name="SharedWorldEnvironment" type="WorldEnvironment" parent="."]
