@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BiomeSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://biome_settings.gd" id="1_biome"]
+
+[resource]
+script = ExtResource("1_biome")
+biome_name = "Snow"
+sky_top_color = Color(0.46, 0.56, 0.68, 1)
+sky_horizon_color = Color(0.82, 0.87, 0.93, 1)
+sky_ground_color = Color(0.70, 0.76, 0.84, 1)
+cloud_color = Color(0.90, 0.93, 0.97, 1)
+cloud_density = 0.68
+fog_color = Color(0.80, 0.86, 0.92, 1)
+fog_density = 0.0032
+sun_color = Color(0.90, 0.95, 1.0, 1)
+sun_energy = 1.08
+ambient_color = Color(0.68, 0.76, 0.86, 1)
+ambient_energy = 0.60
+snow_intensity = 0.85
+sand_intensity = 0.0

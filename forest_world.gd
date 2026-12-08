@@ -24,6 +24,12 @@ extends Node3D
 
 @export var biome_grid_coord: Vector2i = Vector2i(0, 0)
 
+@export var create_environment: bool = true:
+	set(v):
+		create_environment = v
+		if is_node_ready():
+			_generate_world()
+
 @export_group("Terrain Elevation")
 ## Height of hills and valleys
 @export var terrain_height: float = 16.0:
@@ -217,7 +223,8 @@ func _generate_world() -> void:
 	_grass_noise.seed = world_seed + 777
 	_grass_noise.frequency = grass_patchiness
 
-	_setup_environment(generated_root)
+	if create_environment:
+		_setup_environment(generated_root)
 	_create_terrain(generated_root)
 	if grass_count > 0:
 		_create_grass(generated_root)

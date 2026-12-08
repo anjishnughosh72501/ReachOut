@@ -5,10 +5,13 @@
 [ext_resource type="Script" uid="uid://tykcnref1jpk" path="res://desert_world.gd" id="3_tlwt5"]
 [ext_resource type="Script" uid="uid://dur5bl6midss7" path="res://plains_world.gd" id="4_aqk2v"]
 [ext_resource type="PackedScene" uid="uid://bs72ogkvdd7d6" path="res://assets/brackeys-proto-controller-main/proto_controller/proto_controller.tscn" id="5_036b0"]
+[ext_resource type="Script" path="res://world_atmosphere.gd" id="6_atm"]
 
 [node name="World" type="Node3D" unique_id=1049028459]
+script = ExtResource("6_atm")
 
 [node name="ForestWorld" parent="." unique_id=992208628 instance=ExtResource("1_f3sb7")]
+create_environment = false
 
 [node name="SnowWorld" type="Node3D" parent="." unique_id=1066403410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -250)

@@ -1,0 +1,274 @@
+@tool
+extends Node3D
+
+@export_group("World Alignment")
+@export var world_seed: int = 42
+@export var world_size: float = 250.0
+@export var water_level: float = -3.2
+
+@export_group("Biome Presets")
+@export var forest_settings: BiomeSettings = preload("res://biomes/forest_biome.tres")
+@export var snow_settings: BiomeSettings = preload("res://biomes/snow_biome.tres")
+@export var desert_settings: BiomeSettings = preload("res://biomes/desert_biome.tres")
+@export var plains_settings: BiomeSettings = preload("res://biomes/plains_biome.tres")
+
+@export_group("Atmosphere & Blending")
+@export_range(0.5, 10.0) var blend_speed: float = 2.5
+@export var cloud_speed: float = 0.012
+@export var enable_weather_particles: bool = true
+@export var player_path: NodePath = NodePath("ProtoController")
+
+var _math: WorldBiomeMath
+var _sun: DirectionalLight3D
+var _world_env: WorldEnvironment
+var _env: Environment
+var _sky_mat: ShaderMaterial
+var _snow_particles: CPUParticles3D
+var _sand_particles: CPUParticles3D
+
+var _cur_sky_top := Color(0.32, 0.56, 0.68)
+var _cur_sky_horizon := Color(0.68, 0.82, 0.74)
+var _cur_sky_ground := Color(0.14, 0.24, 0.13)
+var _cur_cloud_color := Color(0.92, 0.96, 0.93)
+var _cur_cloud_density := 0.45
+var _cur_fog_color := Color(0.62, 0.77, 0.66)
+var _cur_fog_density := 0.0042
+var _cur_sun_color := Color(0.93, 1.0, 0.88)
+var _cur_sun_energy := 1.15
+var _cur_ambient_color := Color(0.46, 0.64, 0.50)
+var _cur_ambient_energy := 0.52
+var _cur_snow := 0.0
+var _cur_sand := 0.0
+
+
+func _ready() -> void:
+	_math = WorldBiomeMath.new(world_seed, world_size, water_level)
+	_setup_atmosphere()
+	_apply_atmosphere_at(Vector3.ZERO, 1.0)
+
+
+func _process(delta: float) -> void:
+	if _math == null:
+		_math = WorldBiomeMath.new(world_seed, world_size, water_level)
+	if _sun == null or _world_env == null:
+		_setup_atmosphere()
+
+	var focus_pos := _get_focus_position()
+	var t := 1.0 - exp(-blend_speed * clampf(delta, 0.0, 0.25))
+	_apply_atmosphere_at(focus_pos, t)
+
+	if not Engine.is_editor_hint() and enable_weather_particles:
+		_update_weather_particles(focus_pos)
+
+
+func _get_focus_position() -> Vector3:
+	if Engine.is_editor_hint():
+		var vp := get_viewport()
+		if vp != null and vp.get_camera_3d() != null:
+			return vp.get_camera_3d().global_position
+		return Vector3.ZERO
+
+	var player := get_node_or_null(player_path) as Node3D
+	if player != null:
+		return player.global_position
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		return cam.global_position
+	return Vector3.ZERO
+
+
+func _setup_atmosphere() -> void:
+	var old := get_node_or_null("_SharedAtmosphere")
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+
+	var atm_root := Node3D.new()
+	atm_root.name = "_SharedAtmosphere"
+	add_child(atm_root)
+
+	_sun = DirectionalLight3D.new()
+	_sun.name = "SunLight"
+	_sun.rotation_degrees = Vector3(-42.0, 35.0, 0.0)
+	_sun.shadow_enabled = true
+	atm_root.add_child(_sun)
+
+	_sky_mat = _build_cloud_sky_material()
+	var sky := Sky.new()
+	sky.sky_material = _sky_mat
+
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	_env.sky = sky
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_sky_contribution = 0.45
+	_env.fog_enabled = true
+	_env.volumetric_fog_enabled = false
+
+	_world_env = WorldEnvironment.new()
+	_world_env.name = "SharedWorldEnvironment"
+	_world_env.environment = _env
+	atm_root.add_child(_world_env)
+
+	if enable_weather_particles:
+		_snow_particles = _create_weather_particles("SnowParticles", Color(0.95, 0.97, 1.0, 0.78), Vector3(0.0, -4.5, 0.0), 0.14, 140)
+		_sand_particles = _create_weather_particles("SandParticles", Color(0.88, 0.74, 0.50, 0.55), Vector3(7.5, -0.8, 2.5), 0.10, 120)
+		atm_root.add_child(_snow_particles)
+		atm_root.add_child(_sand_particles)
+
+
+func _apply_atmosphere_at(pos: Vector3, t: float) -> void:
+	if forest_settings == null or snow_settings == null or desert_settings == null or plains_settings == null:
+		return
+
+	var data := _math.sample(pos.x, pos.z)
+	var wf: float = data["w_forest"]
+	var ws: float = data["w_snow"]
+	var wd: float = data["w_desert"]
+	var wp: float = data["w_plains"]
+
+	var tgt_sky_top := forest_settings.sky_top_color * wf + snow_settings.sky_top_color * ws + desert_settings.sky_top_color * wd + plains_settings.sky_top_color * wp
+	var tgt_sky_hor := forest_settings.sky_horizon_color * wf + snow_settings.sky_horizon_color * ws + desert_settings.sky_horizon_color * wd + plains_settings.sky_horizon_color * wp
+	var tgt_sky_gnd := forest_settings.sky_ground_color * wf + snow_settings.sky_ground_color * ws + desert_settings.sky_ground_color * wd + plains_settings.sky_ground_color * wp
+	var tgt_cloud_col := forest_settings.cloud_color * wf + snow_settings.cloud_color * ws + desert_settings.cloud_color * wd + plains_settings.cloud_color * wp
+	var tgt_cloud_den := forest_settings.cloud_density * wf + snow_settings.cloud_density * ws + desert_settings.cloud_density * wd + plains_settings.cloud_density * wp
+
+	var tgt_fog_col := forest_settings.fog_color * wf + snow_settings.fog_color * ws + desert_settings.fog_color * wd + plains_settings.fog_color * wp
+	var tgt_fog_den := forest_settings.fog_density * wf + snow_settings.fog_density * ws + desert_settings.fog_density * wd + plains_settings.fog_density * wp
+
+	var tgt_sun_col := forest_settings.sun_color * wf + snow_settings.sun_color * ws + desert_settings.sun_color * wd + plains_settings.sun_color * wp
+	var tgt_sun_eng := forest_settings.sun_energy * wf + snow_settings.sun_energy * ws + desert_settings.sun_energy * wd + plains_settings.sun_energy * wp
+	var tgt_amb_col := forest_settings.ambient_color * wf + snow_settings.ambient_color * ws + desert_settings.ambient_color * wd + plains_settings.ambient_color * wp
+	var tgt_amb_eng := forest_settings.ambient_energy * wf + snow_settings.ambient_energy * ws + desert_settings.ambient_energy * wd + plains_settings.ambient_energy * wp
+
+	var tgt_snow := snow_settings.snow_intensity * ws
+	var tgt_sand := desert_settings.sand_intensity * wd
+
+	_cur_sky_top = _cur_sky_top.lerp(tgt_sky_top, t)
+	_cur_sky_horizon = _cur_sky_horizon.lerp(tgt_sky_hor, t)
+	_cur_sky_ground = _cur_sky_ground.lerp(tgt_sky_gnd, t)
+	_cur_cloud_color = _cur_cloud_color.lerp(tgt_cloud_col, t)
+	_cur_cloud_density = lerpf(_cur_cloud_density, tgt_cloud_den, t)
+
+	_cur_fog_color = _cur_fog_color.lerp(tgt_fog_col, t)
+	_cur_fog_density = lerpf(_cur_fog_density, tgt_fog_den, t)
+
+	_cur_sun_color = _cur_sun_color.lerp(tgt_sun_col, t)
+	_cur_sun_energy = lerpf(_cur_sun_energy, tgt_sun_eng, t)
+	_cur_ambient_color = _cur_ambient_color.lerp(tgt_amb_col, t)
+	_cur_ambient_energy = lerpf(_cur_ambient_energy, tgt_amb_eng, t)
+
+	_cur_snow = lerpf(_cur_snow, tgt_snow, t)
+	_cur_sand = lerpf(_cur_sand, tgt_sand, t)
+
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("sky_top_color", _cur_sky_top)
+		_sky_mat.set_shader_parameter("sky_horizon_color", _cur_sky_horizon)
+		_sky_mat.set_shader_parameter("sky_ground_color", _cur_sky_ground)
+		_sky_mat.set_shader_parameter("cloud_color", _cur_cloud_color)
+		_sky_mat.set_shader_parameter("cloud_density", _cur_cloud_density)
+		_sky_mat.set_shader_parameter("cloud_speed", cloud_speed)
+
+	if _env != null:
+		_env.fog_light_color = _cur_fog_color
+		_env.fog_density = _cur_fog_density
+		_env.ambient_light_color = _cur_ambient_color
+		_env.ambient_light_energy = _cur_ambient_energy
+
+	if _sun != null:
+		_sun.light_color = _cur_sun_color
+		_sun.light_energy = _cur_sun_energy
+
+
+func _update_weather_particles(pos: Vector3) -> void:
+	if _snow_particles != null:
+		_snow_particles.global_position = pos + Vector3(0.0, 8.0, 0.0)
+		_snow_particles.emitting = _cur_snow > 0.12
+		_snow_particles.amount_ratio = clampf(_cur_snow, 0.0, 1.0)
+	if _sand_particles != null:
+		_sand_particles.global_position = pos + Vector3(-6.0, 2.5, -2.0)
+		_sand_particles.emitting = _cur_sand > 0.12
+		_sand_particles.amount_ratio = clampf(_cur_sand, 0.0, 1.0)
+
+
+func _create_weather_particles(p_name: String, col: Color, vel: Vector3, size: float, count: int) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = p_name
+	p.amount = count
+	p.lifetime = 2.6
+	p.emitting = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(14.0, 2.0, 14.0)
+	p.direction = vel.normalized()
+	p.spread = 18.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = vel.length() * 0.8
+	p.initial_velocity_max = vel.length() * 1.2
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	quad.material = mat
+	p.mesh = quad
+	return p
+
+
+func _build_cloud_sky_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+	shader_type sky;
+
+	uniform vec3 sky_top_color : source_color = vec3(0.28, 0.50, 0.76);
+	uniform vec3 sky_horizon_color : source_color = vec3(0.68, 0.79, 0.76);
+	uniform vec3 sky_ground_color : source_color = vec3(0.18, 0.24, 0.16);
+	uniform vec3 cloud_color : source_color = vec3(0.96, 0.98, 1.0);
+	uniform float cloud_density : hint_range(0.0, 1.0) = 0.45;
+	uniform float cloud_speed = 0.012;
+
+	float hash21(vec2 p) {
+		p = fract(p * vec2(123.34, 456.21));
+		p += dot(p, p + 45.32);
+		return fract(p.x * p.y);
+	}
+
+	float vnoise(vec2 p) {
+		vec2 i = floor(p);
+		vec2 f = fract(p);
+		f = f * f * (3.0 - 2.0 * f);
+		float a = hash21(i);
+		float b = hash21(i + vec2(1.0, 0.0));
+		float c = hash21(i + vec2(0.0, 1.0));
+		float d = hash21(i + vec2(1.0, 1.0));
+		return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+	}
+
+	float fbm_clouds(vec2 p) {
+		float v = 0.0;
+		v += 0.62 * vnoise(p);
+		v += 0.38 * vnoise(p * 2.15 + vec2(7.3, 2.9));
+		return v;
+	}
+
+	void sky() {
+		float y = EYEDIR.y;
+		vec3 col;
+		if (y >= 0.0) {
+			col = mix(sky_horizon_color, sky_top_color, pow(clamp(y, 0.0, 1.0), 0.55));
+			vec2 uv = EYEDIR.xz / (y + 0.18) * 0.45 + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
+			float n = fbm_clouds(uv);
+			float thresh = mix(0.86, 0.34, cloud_density);
+			float cloud = smoothstep(thresh, thresh + 0.24, n) * smoothstep(0.02, 0.20, y);
+			col = mix(col, cloud_color, cloud * 0.85);
+		} else {
+			col = mix(sky_horizon_color, sky_ground_color, pow(clamp(-y, 0.0, 1.0), 0.6));
+		}
+		COLOR = col;
+	}
+	"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
