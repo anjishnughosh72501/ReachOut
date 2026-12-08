@@ -112,8 +112,8 @@ func _setup_atmosphere() -> void:
 		_sun.rotation_degrees = Vector3(-42.0, 35.0, 0.0)
 		_sun.shadow_enabled = true
 		add_child(_sun)
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	_sun.directional_shadow_max_distance = 110.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun.directional_shadow_max_distance = 60.0
 	_sun.directional_shadow_blend_splits = false
 
 	_world_env = get_node_or_null("SharedWorldEnvironment") as WorldEnvironment
@@ -126,12 +126,17 @@ func _setup_atmosphere() -> void:
 
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_SKY
 	_env.sky = sky
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_sky_contribution = 0.45
+	_env.ambient_light_sky_contribution = 0.0
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_env.adjustment_enabled = true
+	_env.adjustment_saturation = 1.2
 	_env.fog_enabled = true
 	_env.fog_sky_affect = 0.25
 	_env.volumetric_fog_enabled = false

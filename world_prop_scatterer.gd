@@ -37,7 +37,7 @@ static func scatter_chunked(
 	if variant_meshes.is_empty():
 		return
 
-	var chunk_grid: int = cfg.get("chunk_grid", 2)
+	var chunk_grid: int = cfg.get("chunk_grid", 4)
 	var chunk_count := chunk_grid * chunk_grid
 	var half := world_size * 0.48
 	var chunk_step := (half * 2.0) / float(chunk_grid)
@@ -165,7 +165,7 @@ static func scatter_chunked(
 				mm_inst.name = "%s_c%d_v%d_%d" % [label, c_idx, v_idx, e_idx]
 				mm_inst.multimesh = mm
 				mm_inst.cast_shadow = shadow_mode
-				mm_inst.visibility_range_end = vis_end
+				mm_inst.visibility_range_end = vis_end + chunk_step * 0.7
 				mm_inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 				container.add_child(mm_inst)
 		if not chunk_has_any:
@@ -240,12 +240,28 @@ static func _collect_meshes(node: Node, parent_xform: Transform3D, out: Array[Di
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
-			var mesh_to_use := mi.mesh
+			var mesh_to_use := _make_toon_mesh(mi.mesh)
 			if snow_tint:
-				mesh_to_use = _make_snow_tinted_mesh(mi.mesh)
+				mesh_to_use = _make_snow_tinted_mesh(mesh_to_use)
 			out.append({"mesh": mesh_to_use, "transform": xform})
 	for child in node.get_children():
 		_collect_meshes(child, xform, out, snow_tint)
+
+
+static func _make_toon_mesh(src: Mesh) -> Mesh:
+	var dup := src.duplicate() as Mesh
+	for i in range(dup.get_surface_count()):
+		var mat := dup.surface_get_material(i)
+		if mat is BaseMaterial3D:
+			var m := mat.duplicate() as BaseMaterial3D
+			if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				m.alpha_scissor_threshold = 0.5
+			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			m.roughness = 0.3
+			dup.surface_set_material(i, m)
+	return dup
 
 
 static func _make_snow_tinted_mesh(src: Mesh) -> Mesh:

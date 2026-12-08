@@ -36,7 +36,7 @@ extends Node3D
 const NATURE_ASSET_DIR := "res://assets/Stylized Nature MegaKit.undefined-glb/"
 
 const DEAD_TREE_ASSETS: Array[String] = [
-	"Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb", "Twisted Tree.glb",
+	"Dead Tree.glb", "Dead Tree-CD4edbPSGm.glb",
 ]
 const ROCK_ASSETS: Array[String] = [
 	"Rock Medium.glb", "Rock Medium-JQxF95498B.glb", "Rock Path Square Wide.glb",

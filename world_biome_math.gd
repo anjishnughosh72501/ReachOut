@@ -306,8 +306,8 @@ static func build_water_material() -> ShaderMaterial:
 	shader_type spatial;
 	render_mode blend_mix, cull_back;
 
-	uniform vec3 shallow_color : source_color = vec3(0.18, 0.52, 0.56);
-	uniform vec3 deep_color : source_color = vec3(0.06, 0.24, 0.34);
+	uniform vec3 shallow_color : source_color = vec3(0.22, 0.78, 0.80);
+	uniform vec3 deep_color : source_color = vec3(0.08, 0.48, 0.62);
 
 	void vertex() {
 		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -318,7 +318,7 @@ static func build_water_material() -> ShaderMaterial:
 		float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 		ALBEDO = mix(deep_color, shallow_color, 0.45 + fresnel * 0.55);
 		ROUGHNESS = 0.08;
-		METALLIC = 0.15;
+		METALLIC = 0.0;
 		ALPHA = 0.82;
 	}
 	"""
@@ -327,26 +327,8 @@ static func build_water_material() -> ShaderMaterial:
 	return mat
 
 
-static func build_shared_terrain_material(p_seed: int, roughness: float = 0.95) -> StandardMaterial3D:
-	var detail_tex_noise := FastNoiseLite.new()
-	detail_tex_noise.seed = p_seed + 99
-	detail_tex_noise.frequency = 0.04
-	detail_tex_noise.fractal_octaves = 4
-
-	var tex_grad := Gradient.new()
-	tex_grad.offsets = PackedFloat32Array([0.0, 1.0])
-	tex_grad.colors = PackedColorArray([Color(0.76, 0.76, 0.76), Color(1.0, 1.0, 1.0)])
-
-	var noise_tex := NoiseTexture2D.new()
-	noise_tex.width = 512
-	noise_tex.height = 512
-	noise_tex.seamless = true
-	noise_tex.noise = detail_tex_noise
-	noise_tex.color_ramp = tex_grad
-
+static func build_shared_terrain_material(_p_seed: int, roughness: float = 0.95) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.albedo_texture = noise_tex
-	mat.uv1_scale = Vector3(14.0, 14.0, 14.0)
 	mat.roughness = roughness
 	return mat

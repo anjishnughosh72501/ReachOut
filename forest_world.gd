@@ -116,7 +116,6 @@ const TREE_ASSETS: Array[String] = [
 	"Tree.glb",
 	"Tree-aVOxaHRPWe.glb",
 	"Pine.glb",
-	"Twisted Tree.glb",
 	"Dead Tree.glb",
 ]
 
@@ -362,7 +361,6 @@ func _create_grass(parent: Node3D) -> void:
 	var mm_instance := MultiMeshInstance3D.new()
 	mm_instance.name = "GrassField"
 	mm_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mm_instance.visibility_range_end = 65.0
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

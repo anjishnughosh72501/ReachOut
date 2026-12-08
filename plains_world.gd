@@ -33,7 +33,7 @@ extends Node3D
 		scatter_nature_assets = v
 		if is_node_ready(): _generate_world()
 @export var tree_count: int = 32
-@export var bush_count: int = 560
+@export var bush_count: int = 200
 @export var pebble_count: int = 440
 @export var flower_count: int = 460
 @export var rock_count: int = 35
@@ -233,7 +233,6 @@ func _create_meadow_grass(parent: Node3D) -> void:
 	var mm_inst := MultiMeshInstance3D.new()
 	mm_inst.name = "MeadowGrass"
 	mm_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mm_inst.visibility_range_end = 110.0
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -332,11 +331,17 @@ func _scatter_all(parent: Node3D) -> void:
 		"cast_shadows": true, "vis_end": 110.0,
 	})
 
+	var bush_cluster := FastNoiseLite.new()
+	bush_cluster.seed = world_seed + 3303
+	bush_cluster.frequency = 0.025
+	bush_cluster.fractal_octaves = 2
+
 	var bush_total := _rng.randi_range(int(bush_count * 0.8), int(bush_count * 1.25))
 	var pebble_total := _rng.randi_range(int(pebble_count * 0.75), int(pebble_count * 1.3))
 
 	WorldPropScatterer.scatter_chunked(props, _math, _rng, offset, world_size, water_level, "PlainsBushes", BUSH_ASSETS, bush_total, {
 		"min_ny": 0.76, "min_s": 0.80, "max_s": 1.45, "sink": 0.08, "align": 0.22,
+		"cluster_noise": bush_cluster, "cluster_threshold": -0.08,
 		"randomize_weights": true, "cast_shadows": false, "vis_end": 85.0,
 	})
 
